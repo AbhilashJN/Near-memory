@@ -49,13 +49,13 @@
     make mm_cpu / arith_cpu     -- single compile for cpu
     make mm_cpu_veri            -- add verification, only for matrix_mul
 #### single run: 
-    ./arith_cpu                 # n = INT_MAX
-    ./arith_pim                 # n = INT_MAX, can use (usr/bin/time --verbose)
+    ./arith_cpu                 # CPU, n = INT_MAX
+    ./arith_pim                 # PIM, n = INT_MAX, can use (usr/bin/time --verbose)
 
-    ./matrix_cpu                # (-m 10000 -c 10 -b 100), m is matrix size, c is process number, b is block size
-    ./matrix_cpu_veri           # (-m 10000 -c 10 -b 100), m is matrix size, c is process number, b is block size
-    ./matrix_mul                # (-m 10000 -c 10 -b 100), m is matrix size, c is process number, b is block size
-    bash vtune_mm.sh            # need to change the configuration in this script, at least take the comments off
+    ./matrix_cpu                # CPU, (-m 10000 -c 10 -b 100), m is matrix size, c is process number, b is block size
+    ./matrix_cpu_veri           # CPU, (-m 10000 -c 10 -b 100), m is matrix size, c is process number, b is block size
+    ./matrix_mul                # PIM, (-m 10000 -c 10 -b 100), m is matrix size, c is process number, b is block size
+    bash vtune_mm.sh            # PIM, need to change the configuration in this script, at least take the comments off
     
 ### graph500
     cd expr/pim_lib_test/graph500
