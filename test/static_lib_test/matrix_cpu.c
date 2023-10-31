@@ -30,18 +30,14 @@ int main(int argc, char const *argv[])
 //     printf("the child process number is: %d\n", p.child_process_number);
 //   #endif
 
-  //generate matrix for validation result calculation
-//   float* matrix_a = generate_matrix(p.matrix_size);
-//   float* matrix_b = generate_matrix(p.matrix_size);
-//   float* matrix_result = generate_matrix(p.matrix_size);
+
 
   int shared_size = p.matrix_size * p.matrix_size;
   float* matrix_a_sh = generate_matrix(p.matrix_size);
   float* matrix_b_sh = generate_matrix(p.matrix_size);
   float* matrix_result_sh = generate_matrix(p.matrix_size);
 
-//   assign_value_mm(matrix_a, matrix_b, p.matrix_size);
-//   assign_value_mm_result(matrix_result, p.matrix_size);
+
   assign_value_mm(matrix_a_sh, matrix_b_sh, p.matrix_size);
   assign_value_mm_result(matrix_result_sh, p.matrix_size);
 
@@ -52,16 +48,22 @@ int main(int argc, char const *argv[])
 //     check_result_matrix(matrix_result, matrix_result_sh, p.matrix_size);
 //   #endif
 
-//   #if DEBUG_LEVEL > 1
-//     //verification using blas
-//     int size = p.matrix_size;
-//     gettimeofday(&startTimel, NULL);
-//     cblas_sgemm(CblasRowMajor, CblasNoTrans, CblasNoTrans,
-//                 size, size, size, 1.0, matrix_a, size, matrix_b, size, 0.0, matrix_result, size);
-//     gettimeofday(&stopTimel, NULL);
-//     double runtimel = getdetlatimeofday(&startTimel, &stopTimel);
-//     printf("Duration is: %.3f s\n", runtimel);
-//   #endif
+  #if DEBUG_LEVEL > 1
+    //generate matrix for validation result calculation
+      float* matrix_a = generate_matrix(p.matrix_size);
+      float* matrix_b = generate_matrix(p.matrix_size);
+      float* matrix_result = generate_matrix(p.matrix_size);
+      assign_value_mm(matrix_a, matrix_b, p.matrix_size);
+      assign_value_mm_result(matrix_result, p.matrix_size);
+    //verification using blas
+    int size = p.matrix_size;
+    // gettimeofday(&startTimel, NULL);
+    cblas_sgemm(CblasRowMajor, CblasNoTrans, CblasNoTrans,
+                size, size, size, 1.0, matrix_a, size, matrix_b, size, 0.0, matrix_result, size);
+    // gettimeofday(&stopTimel, NULL);
+    // double runtimel = getdetlatimeofday(&startTimel, &stopTimel);
+    // printf("Duration is: %.3f s\n", runtimel);
+  #endif
 
     //boundry handling
     int BLOCK_SIZE = p.batch_size;
@@ -132,9 +134,9 @@ int main(int argc, char const *argv[])
 //     display_result_matrix(matrix_result_sh, p.matrix_size);
 //   #endif
 
-//   #if DEBUG_LEVEL > 1
-//     check_result_matrix(matrix_result_sh, matrix_result, p.matrix_size);
-//   #endif
+  #if DEBUG_LEVEL > 1
+    check_result_matrix(matrix_result_sh, matrix_result, p.matrix_size);
+  #endif
 
 //   free(matrix_a);
 //   free(matrix_b);
