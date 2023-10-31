@@ -17,7 +17,7 @@
     |       +-- make_mm.sh      # only for matrix_mul pim version
     |       +-- make_arith.sh   # only for arithmatic pim version
     |       +-- vtune_mm.sh     # collect data use vtune (it's a mess)
-    |	+-- .c/.h               # actual code files for libraries
+    |	+-- .c/.h             # actual code files for libraries
     |	+-- ...
     +-- pim_lib_test/
     |   +-- dymstatic_lib/      
