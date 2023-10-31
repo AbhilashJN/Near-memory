@@ -1,0 +1,1 @@
+gcc -c libr.c -o libr.o && ar rcs libr.a libr.o
