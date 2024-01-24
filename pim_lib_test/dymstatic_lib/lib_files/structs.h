@@ -64,6 +64,52 @@ typedef struct {
     int is_int_result;  // 1 for int64, 0 for int
 } Function_Params_diff;
 
+typedef struct {
+    void* a;
+    void* b;
+    void* result;
+    void* shared_pointer;
+    int batch_size; 
+    int matrix_size;
+    int process_num;
+    ResultType result_type;
+} Function_Params_mm;
+
+typedef struct {
+    const char* name;
+    void (*func)(void*, void*, void*);
+} FunctionEntry;
+
+typedef struct {
+    const char* name;
+    // FunctionPtr func;
+    void* (*func)(void*, void*);
+} FunctionEntry_int;
+
+typedef struct {
+    const char* name;
+    // FunctionPtr func;
+    void* (*func)(void* a, void* b);
+} FunctionEntry_diff;
+
+typedef struct {
+    const char* name;
+    void (*func)(void*, void*, void *, int , int , int, int , int);
+} FunctionEntry_mm;
+
+typedef struct {
+    const char* name;
+    void* (*func)(void);
+} FunctionEntry_alloc;
+
+/* old stuffs*/
+
+// typedef struct {
+//     const char* name;
+//     // FunctionPtr func;
+//     int* (*func)(int*, int*);
+// } FunctionEntry;
+
 // typedef struct {
 //     int64_t* a;
 //     int64_t* b;
@@ -84,28 +130,11 @@ typedef struct {
 
 // typedef int* (*FunctionPtr)(const Function_Params* );
 
-typedef struct {
-    const char* name;
-    // FunctionPtr func;
-    int* (*func)(int*, int*);
-} FunctionEntry;
-
-
-typedef struct {
-    const char* name;
-    // FunctionPtr func;
-    int* (*func)(int64_t* a, const int64_t b);
-} FunctionEntry_diff;
-
 // typedef struct {
 //     const char* name;
 //     // FunctionPtr func;
 //     void* (*func)(int64_t* a, bitmap_t b, bitmap_t c);
 // } FunctionEntry_diff_bit;
 
-typedef struct {
-    const char* name;
-    int* (*func)(int);
-} FunctionEntry_alloc;
 
 #endif

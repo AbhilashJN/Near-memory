@@ -4,16 +4,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
+#include <assert.h>
+
 #include <unistd.h>
 #include <sys/shm.h>
 #include <sys/sem.h>
 #include <sys/ipc.h>
 #include <sys/types.h>
 #include <sys/mman.h>
-#include <math.h>
-// #include <sys/time.h>
 #include <sys/time.h>
-#include <assert.h>
 #include <immintrin.h> 
 #include <emmintrin.h>
 #include <omp.h>

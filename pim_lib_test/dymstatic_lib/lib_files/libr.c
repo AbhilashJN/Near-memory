@@ -18,90 +18,182 @@ void parentSignalHandler(int signo) {
     }
 }
 
-void* execute_wrapped_alloc_function(FunctionEntry_alloc function, Function_Params* params) {
-    // Allocate memory using mmap with MAP_SHARED flag for shared memory
-    params->result = (int*)mmap(NULL, params->size * sizeof(int), PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
-    printf("shared memory success!\n");
+pthread_mutex_t shared_mutex = PTHREAD_MUTEX_INITIALIZER;
+void display_result_matrix(const float* matrix, const int matrix_size){
+    printf("printf out the current matrix: \n");
+    for (int i = 0; i < matrix_size * matrix_size; i++) {
+        printf("%f ", matrix[i]);
+        if((i+1) % matrix_size == 0)
+            printf("\n");
+    }
+    printf("\n");
+}
 
-    // Check if mmap was successful
-    if (params->result == MAP_FAILED) {
-        perror("mmap");
+void execute_wrapped_function(FunctionEntry function, Function_Params* params) {
+
+    int status = -1;
+
+    pid_t child_pid;
+    child_pid = fork();
+
+    if (child_pid == -1) {
+        perror("Fork failed");
         exit(EXIT_FAILURE);
     }
 
-    // Call the wrapped function and store the result in params.result
-    params->result = function.func(params->size);
+    if (child_pid == 0) { 
+        if (params->result_type == INT) {
+            function.func(params->a, params->b, params->result);
+        } else {
+            printf("This type is not supported in this version\n");
+        }
+        exit(EXIT_SUCCESS);
+    } else { 
+        if (wait(&status) == -1) {
+            perror("Wait failed");
+            exit(EXIT_FAILURE);
+        }
+
+        status = 0;
+    }
 }
 
-// void execute_wrap
+void execute_wrapped_function_mm(FunctionEntry_mm function, Function_Params_mm* params) {
 
-// void execute_wrapped_function(FunctionEntry function, Function_Params* params) {
-//     int pipe_fd[2];
-//     int write_pipe_fd[2]; // Separate pipe for writing in the child
+    int BLOCK_SIZE = params->batch_size;
+    int matrix_size = params->matrix_size;
+    int best_number = sqrt(params->process_num);
+    if(best_number != 4)
+      best_number++;
+    int process_num = best_number * best_number;
+    int chunk_size = matrix_size / best_number;  
+    if(chunk_size % BLOCK_SIZE != 0){
+      BLOCK_SIZE -= chunk_size % BLOCK_SIZE;
+    //   printf("it's not a good block size, shrinking to %d.\n", BLOCK_SIZE);
+    }
 
-//     if (pipe(pipe_fd) == -1 || pipe(write_pipe_fd) == -1) {
-//         perror("Pipe creation failed");
-//         exit(EXIT_FAILURE);
-//     }
+    // #ifdef DEBUG 
+    //     printf("the matrix size is: %d\n", matrix_size);
+    //     printf("the chunk size is: %d\n", chunk_size);
+    //     printf("the best number is %d\n", best_number);
+    //     printf("the process number is: %d\n", process_num);
+    //     printf("the block size %d.\n", BLOCK_SIZE);
+    // #endif
 
-//     pid_t child_pid;
-//     child_pid = fork();
+    for (int chnum = 0; chnum < process_num; chnum++) {
 
-//     if (child_pid == -1) {
-//         perror("Fork failed");
-//         exit(EXIT_FAILURE);
-//     }
+        pid_t child_pid;
+        child_pid = fork();
 
-//     if (child_pid == 0) { // Child process
-//         close(pipe_fd[1]); // Close the write end of the read pipe in the child
-//         close(write_pipe_fd[0]); // Close the read end of the write pipe in the child
+        if (child_pid == -1) {
+            perror("fork failed\n");
+            exit(EXIT_FAILURE);
+        }
 
-        // int total_written = 0;
-        // int* child_result = (int*)malloc(n * sizeof(int));
+        if (child_pid == 0) {
 
-        // while (total_written < n * sizeof(int)) {
-        //     int chunk_size = CHUNK_SIZE * sizeof(int);
-        //     if (n * sizeof(int) - total_written < chunk_size) {
-        //         chunk_size = n * sizeof(int) - total_written;
-        //     }
+        //devide tasks for each process
+        int row = (chnum / best_number) * chunk_size; 
+        int col = (chnum % best_number) * chunk_size;
 
-        //     // Execute the wrapped function in the child for the current chunk
-        //     int* chunk_data = function.func(params->a + (total_written / sizeof(int)), params->b + (total_written / sizeof(int)));
+        function.func(params->a, params->b, params->result, row, col, chunk_size, matrix_size, BLOCK_SIZE);
 
-        //     // Copy the chunk result into child_result
-        //     memcpy(child_result + (total_written / sizeof(int)), chunk_data, chunk_size);
+        exit(EXIT_SUCCESS);
+        } else if (child_pid < 0) {
+            perror("FORK FAILURE!\n");
+            exit(EXIT_FAILURE);
+        }
+    }
 
-        //     free(chunk_data);
+    int status;
+    pid_t all_child_pid;
+    while((all_child_pid = wait(&status)) > 0);
+    // display_result_matrix(params->result, matrix_size);
 
-        //     int bytes_written = write(write_pipe_fd[1], child_result + (total_written / sizeof(int)), chunk_size);
-        //     if (bytes_written == -1) {
-        //         perror("Write failed");
-        //         exit(EXIT_FAILURE);
-        //     }
+}
 
-        //     total_written += bytes_written;
-        //     printf("%d\n", total_written);
-        // }
+void* execute_wrapped_alloc_function(FunctionEntry_alloc function, Function_Params* params) {
+    size_t result_size = 0;
 
-//         // Process the data in child_result as needed
+    switch (params->result_type) {
+        case INT:
+            result_size = sizeof(int);
+            break;
+        case DOUBLE:
+            result_size = sizeof(double);
+            break;
+        case FLOAT:
+            result_size = sizeof(float);
+            break;
+        case CHAR:
+            result_size = sizeof(char);
+            break;
+        case INT64_T:
+            result_size = sizeof(int);
+            break;
+        default:
+            printf("this type is not supported in this version");
+            break;
+    }
 
-//         close(write_pipe_fd[1]); // Close the write end of the write pipe in the child
-//         free(child_result);
-//         exit(EXIT_SUCCESS);
-//     } else {
-//         close(pipe_fd[0]); // Close the read end of the read pipe in the parent
-//         close(write_pipe_fd[1]); // Close the write end of the write pipe in the parent
-        
-//         // Read the results from the child process through pipe_fd
-//         read(pipe_fd[0], params->result, n * sizeof(int));
-//         // display_result(params->result);
+    params->shared_pointer = mmap(NULL, params->size * result_size, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
 
-//         close(write_pipe_fd[0]);
-//     }
-// }
+    if (params->shared_pointer == MAP_FAILED) {
+        perror("mmap");
+        exit(EXIT_FAILURE);
+    }
+    return params->shared_pointer;
+}
+
+struct SharedData {
+    int64_t result;
+    sem_t semaphore;
+};
+
+void execute_wrapped_function_old_64(FunctionEntry_diff function, Function_Params_diff* params) {
+    int status = -1;
+    int pos = 0;
+
+    // Create a shared memory segment
+    struct SharedData* shared_data = (struct SharedData*)mmap(NULL, sizeof(struct SharedData), PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+    if (shared_data == MAP_FAILED) {
+        perror("Shared memory creation failed");
+        exit(EXIT_FAILURE);
+    }
+
+    // Initialize the semaphore in shared memory
+    if (sem_init(&(shared_data->semaphore), 1, 0) != 0) {
+        perror("Semaphore initialization failed");
+        exit(EXIT_FAILURE);
+    }
+
+    pid_t child_pid;
+    child_pid = fork();
+
+    if (child_pid == -1) {
+        perror("Fork failed");
+        exit(EXIT_FAILURE);
+    }
+
+    if (child_pid == 0) { 
+        params->resultmp[pos] = (int64_t)function.func(params->a, params->b);
+        sem_post(&(shared_data->semaphore));
+        exit(EXIT_SUCCESS);
+    } else { 
+        if (wait(&status) == -1) {
+            perror("Wait failed");
+            exit(EXIT_FAILURE);
+        }
+        sem_wait(&(shared_data->semaphore));
+        // params->resultmp[pos] = shared_data->result;
+
+        munmap(shared_data, sizeof(struct SharedData));
+        sem_destroy(&(shared_data->semaphore));
+    }
+}
 
 // old version
-void execute_wrapped_function_old(FunctionEntry function, Function_Params* params) {
+void execute_wrapped_function_old_pipe(FunctionEntry_diff function, Function_Params* params) {
     int pipe_fd[2];
     int status = -1;
 
@@ -147,137 +239,7 @@ void execute_wrapped_function_old(FunctionEntry function, Function_Params* param
     }
 }
 
-// void execute_wrapped_function_old_64(FunctionEntry_diff function, Function_Params_diff* params) {
-
-//     int status = -1;
-//     int pos = 0;
-//     sem_t semaphore;
-
-//     if (sem_init(&semaphore, 1, 0) != 0) {
-//         perror("Semaphore initialization failed");
-//         exit(EXIT_FAILURE);
-//     }
-
-//     pid_t child_pid;
-//     child_pid = fork();
-
-//     if (child_pid == -1) {
-//         perror("Fork failed");
-//         exit(EXIT_FAILURE);
-//     }
-
-//     if (child_pid == 0) { 
-
-        
-//         params->resultmp[pos] = (int64_t)function.func(params->a, params->b);
-//         sem_post(&semaphore);
-
-//         exit(EXIT_SUCCESS);
-//     } else { 
-
-//         if (wait(&status) == -1) {
-//             perror("Wait failed");
-//             exit(EXIT_FAILURE);
-//         }
-//         sem_wait(&semaphore);
-//         sem_destroy(&semaphore);
-//     }
-// }
-
-struct SharedData {
-    int64_t result;
-    sem_t semaphore;
-};
-
-void execute_wrapped_function_old_64(FunctionEntry_diff function, Function_Params_diff* params) {
-    int status = -1;
-    int pos = 0;
-
-    // Create a shared memory segment
-    struct SharedData* shared_data = (struct SharedData*)mmap(NULL, sizeof(struct SharedData), PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
-    if (shared_data == MAP_FAILED) {
-        perror("Shared memory creation failed");
-        exit(EXIT_FAILURE);
-    }
-
-    // Initialize the semaphore in shared memory
-    if (sem_init(&(shared_data->semaphore), 1, 0) != 0) {
-        perror("Semaphore initialization failed");
-        exit(EXIT_FAILURE);
-    }
-
-    pid_t child_pid;
-    child_pid = fork();
-
-    if (child_pid == -1) {
-        perror("Fork failed");
-        exit(EXIT_FAILURE);
-    }
-
-    if (child_pid == 0) { 
-        params->resultmp[pos] = (int64_t)function.func(params->a, params->b);
-        sem_post(&(shared_data->semaphore));
-        exit(EXIT_SUCCESS);
-    } else { 
-        if (wait(&status) == -1) {
-            perror("Wait failed");
-            exit(EXIT_FAILURE);
-        }
-        sem_wait(&(shared_data->semaphore));
-        // params->resultmp[pos] = shared_data->result;
-
-        // Clean up shared memory and semaphore
-        munmap(shared_data, sizeof(struct SharedData));
-        sem_destroy(&(shared_data->semaphore));
-    }
-}
-
-// void execute_wrapped_function_old_bit(FunctionEntry_diff_bit function, Function_Params_diff* params) {
-//     int status = -1;
-//     int pos = 1;
-
-//     // // Create a shared memory segment
-//     // struct SharedData* shared_data = (struct SharedData*)mmap(NULL, sizeof(struct SharedData), PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
-//     // if (shared_data == MAP_FAILED) {
-//     //     perror("Shared memory creation failed");
-//     //     exit(EXIT_FAILURE);
-//     // }
-
-//     // // Initialize the semaphore in shared memory
-//     // if (sem_init(&(shared_data->semaphore), 1, 0) != 0) {
-//     //     perror("Semaphore initialization failed");
-//     //     exit(EXIT_FAILURE);
-//     // }
-
-//     // pid_t child_pid;
-//     // child_pid = fork();
-
-//     // if (child_pid == -1) {
-//     //     perror("Fork failed");
-//     //     exit(EXIT_FAILURE);
-//     // }
-
-//     // if (child_pid == 0) { 
-//         params->resultmp[pos] = (int64_t)function.func(params->a, *(params->b1), *(params->b2));
-//         // sem_post(&(shared_data->semaphore));
-//     //     exit(EXIT_SUCCESS);
-//     // } else { 
-//     //     if (wait(&status) == -1) {
-//     //         perror("Wait failed");
-//     //         exit(EXIT_FAILURE);
-//     //     }
-//         // sem_wait(&(shared_data->semaphore));
-//         // params->resultmp[pos] = shared_data->result;
-
-//         // Clean up shared memory and semaphore
-//         // munmap(shared_data, sizeof(struct SharedData));
-//         // sem_destroy(&(shared_data->semaphore));
-//     // }
-// }
-    
-
-
-void execute_wrapped_function(FunctionEntry function, Function_Params* params) {
+void execute_wrapped_function_pipe(FunctionEntry_diff function, Function_Params* params) {
     int pipe_fd[2];
     signal(SIGUSR1, childSignalHandler);
     signal(SIGUSR2, parentSignalHandler);
@@ -287,7 +249,6 @@ void execute_wrapped_function(FunctionEntry function, Function_Params* params) {
         exit(EXIT_FAILURE);
     }
 
-    // pid_t child_pid;
     pid_t child_pid = fork();
 
     if (child_pid == -1) {
@@ -363,8 +324,6 @@ void execute_wrapped_function(FunctionEntry function, Function_Params* params) {
             // Copy the chunk result into child_result
             // memcpy(child_result + (total_written / sizeof(int)), chunk_data, chunk_size);
             // memcpy(child_result, chunk_data, chunk_size);
-
-            
 
             int bytes_written = write(pipe_fd[1], child_result + (total_written / sizeof(int)), chunk_size * sizeof(int));
             // free(chunk_data);
@@ -483,5 +442,171 @@ void execute_wrapped_function(FunctionEntry function, Function_Params* params) {
     }
 
 }
+
+
+// void execute_wrapped_function_old_64(FunctionEntry_diff function, Function_Params_diff* params) {
+
+//     int status = -1;
+//     int pos = 0;
+//     sem_t semaphore;
+
+//     if (sem_init(&semaphore, 1, 0) != 0) {
+//         perror("Semaphore initialization failed");
+//         exit(EXIT_FAILURE);
+//     }
+
+//     pid_t child_pid;
+//     child_pid = fork();
+
+//     if (child_pid == -1) {
+//         perror("Fork failed");
+//         exit(EXIT_FAILURE);
+//     }
+
+//     if (child_pid == 0) { 
+
+        
+//         params->resultmp[pos] = (int64_t)function.func(params->a, params->b);
+//         sem_post(&semaphore);
+
+//         exit(EXIT_SUCCESS);
+//     } else { 
+
+//         if (wait(&status) == -1) {
+//             perror("Wait failed");
+//             exit(EXIT_FAILURE);
+//         }
+//         sem_wait(&semaphore);
+//         sem_destroy(&semaphore);
+//     }
+// }
+
+
+// void* execute_wrapped_alloc_function(FunctionEntry_alloc function, Function_Params* params) {
+//     // Allocate memory using mmap with MAP_SHARED flag for shared memory
+//     params->result = (int*)mmap(NULL, params->size * sizeof(int), PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+//     printf("shared memory success!\n");
+
+//     if (params->result == MAP_FAILED) {
+//         perror("mmap");
+//         exit(EXIT_FAILURE);
+//     }
+
+//     params->result = function.func(params->size);
+// }
+
+// void execute_wrap
+
+// void execute_wrapped_function(FunctionEntry function, Function_Params* params) {
+//     int pipe_fd[2];
+//     int write_pipe_fd[2]; // Separate pipe for writing in the child
+
+//     if (pipe(pipe_fd) == -1 || pipe(write_pipe_fd) == -1) {
+//         perror("Pipe creation failed");
+//         exit(EXIT_FAILURE);
+//     }
+
+//     pid_t child_pid;
+//     child_pid = fork();
+
+//     if (child_pid == -1) {
+//         perror("Fork failed");
+//         exit(EXIT_FAILURE);
+//     }
+
+//     if (child_pid == 0) { // Child process
+//         close(pipe_fd[1]); // Close the write end of the read pipe in the child
+//         close(write_pipe_fd[0]); // Close the read end of the write pipe in the child
+
+        // int total_written = 0;
+        // int* child_result = (int*)malloc(n * sizeof(int));
+
+        // while (total_written < n * sizeof(int)) {
+        //     int chunk_size = CHUNK_SIZE * sizeof(int);
+        //     if (n * sizeof(int) - total_written < chunk_size) {
+        //         chunk_size = n * sizeof(int) - total_written;
+        //     }
+
+        //     // Execute the wrapped function in the child for the current chunk
+        //     int* chunk_data = function.func(params->a + (total_written / sizeof(int)), params->b + (total_written / sizeof(int)));
+
+        //     // Copy the chunk result into child_result
+        //     memcpy(child_result + (total_written / sizeof(int)), chunk_data, chunk_size);
+
+        //     free(chunk_data);
+
+        //     int bytes_written = write(write_pipe_fd[1], child_result + (total_written / sizeof(int)), chunk_size);
+        //     if (bytes_written == -1) {
+        //         perror("Write failed");
+        //         exit(EXIT_FAILURE);
+        //     }
+
+        //     total_written += bytes_written;
+        //     printf("%d\n", total_written);
+        // }
+
+//         // Process the data in child_result as needed
+
+//         close(write_pipe_fd[1]); // Close the write end of the write pipe in the child
+//         free(child_result);
+//         exit(EXIT_SUCCESS);
+//     } else {
+//         close(pipe_fd[0]); // Close the read end of the read pipe in the parent
+//         close(write_pipe_fd[1]); // Close the write end of the write pipe in the parent
+        
+//         // Read the results from the child process through pipe_fd
+//         read(pipe_fd[0], params->result, n * sizeof(int));
+//         // display_result(params->result);
+
+//         close(write_pipe_fd[0]);
+//     }
+// }
+
+// void execute_wrapped_function_old_bit(FunctionEntry_diff_bit function, Function_Params_diff* params) {
+//     int status = -1;
+//     int pos = 1;
+
+//     // // Create a shared memory segment
+//     // struct SharedData* shared_data = (struct SharedData*)mmap(NULL, sizeof(struct SharedData), PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+//     // if (shared_data == MAP_FAILED) {
+//     //     perror("Shared memory creation failed");
+//     //     exit(EXIT_FAILURE);
+//     // }
+
+//     // // Initialize the semaphore in shared memory
+//     // if (sem_init(&(shared_data->semaphore), 1, 0) != 0) {
+//     //     perror("Semaphore initialization failed");
+//     //     exit(EXIT_FAILURE);
+//     // }
+
+//     // pid_t child_pid;
+//     // child_pid = fork();
+
+//     // if (child_pid == -1) {
+//     //     perror("Fork failed");
+//     //     exit(EXIT_FAILURE);
+//     // }
+
+//     // if (child_pid == 0) { 
+//         params->resultmp[pos] = (int64_t)function.func(params->a, *(params->b1), *(params->b2));
+//         // sem_post(&(shared_data->semaphore));
+//     //     exit(EXIT_SUCCESS);
+//     // } else { 
+//     //     if (wait(&status) == -1) {
+//     //         perror("Wait failed");
+//     //         exit(EXIT_FAILURE);
+//     //     }
+//         // sem_wait(&(shared_data->semaphore));
+//         // params->resultmp[pos] = shared_data->result;
+
+//         // Clean up shared memory and semaphore
+//         // munmap(shared_data, sizeof(struct SharedData));
+//         // sem_destroy(&(shared_data->semaphore));
+//     // }
+// }
+    
+
+
+
 
 

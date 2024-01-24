@@ -6,8 +6,6 @@
 #include "structs.h"
 #include "test_funcs.h"
 
-//60-100 ns to the dram
-
 extern int n;
 
 #define WRAP_FUNCTION(func, resultType) \
