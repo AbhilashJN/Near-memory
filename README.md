@@ -2,14 +2,14 @@
 ## Structures:
     .
     +-- README.md
+    +-- old-test/
+    |   +-- old/                # nothing useful
     +-- setup_script/
     |   +-- kernel.sh           # reinstall kernel 5.10.198
     |   +-- pack.sh             # some necessary packages
     |   +-- setenv.sh           # some other necessary packages
     |   +-- vtune_setup.sh      # setup vtune
     |   +-- pipe_size.c         # a good way to measure pipeline size for this machine
-    +-- old-test/
-    |   +-- old/                # nothing useful
     +-- pim_lib_test/
     |   +-- dymstatic_lib/      
     |       +-- lib_files/      # actual code files for libraries
