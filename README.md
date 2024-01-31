@@ -56,7 +56,7 @@
     
 ### graph500
     cd expr/pim_lib_test/graph500
-    mv make.inc-inuse make.inc
+    cp make.inc-inuse make.inc
     sh combine.sh                                # compile static & dynamic libraries
     make omp-csr/omp-csr                         # compile
     make omp-csr/omp-csr-pim                     # compile pim
