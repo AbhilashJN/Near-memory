@@ -11,10 +11,11 @@ GRAPH500_SOURCES=graph500.c options.c rmat.c kronecker.c verify.c prng.c \
 MAKE_EDGELIST_SOURCES=make-edgelist.c options.c rmat.c kronecker.c prng.c \
 	xalloc.c timer.c 
 
-BIN=seq-list/seq-list seq-csr/seq-csr make-edgelist
+# BIN=seq-list/seq-list seq-csr/seq-csr make-edgelist
+BIN=omp-csr/omp-csr omp-csr/omp-csr-pim
 
 ifeq ($(BUILD_OPENMP), Yes)
-BIN += omp-csr/omp-csr
+BIN += omp-csr/omp-csr omp-csr/omp-csr-pim
 endif
 
 ifeq ($(BUILD_MPI), Yes)
@@ -43,13 +44,17 @@ make-edgelist:	make-edgelist.c options.c rmat.c kronecker.c prng.c \
 # seq-csr/seq-csr: seq-csr/seq-csr.c $(GRAPH500_SOURCES) \
 # 	$(addprefix generator/,$(GENERATOR_SRCS))
 
-omp-csr/omp-csr-old: CFLAGS:=$(CFLAGS) $(CFLAGS_OPENMP)
-omp-csr/omp-csr-old: omp-csr/omp-csr-old.c $(GRAPH500_SOURCES) \
-	$(addprefix generator/,$(GENERATOR_SRCS)) -L. -lr -lsh -Wl,-rpath=. -fPIC
+# omp-csr/omp-csr-old: CFLAGS:=$(CFLAGS) $(CFLAGS_OPENMP)
+# omp-csr/omp-csr-old: omp-csr/omp-csr-old.c $(GRAPH500_SOURCES) \
+# 	$(addprefix generator/,$(GENERATOR_SRCS)) -L. -lr -lsh -Wl,-rpath=. -fPIC
 
 omp-csr/omp-csr: CFLAGS:=$(CFLAGS) $(CFLAGS_OPENMP)
 omp-csr/omp-csr: omp-csr/omp-csr.c omp-csr/bitmap.h $(GRAPH500_SOURCES) \
 	$(addprefix generator/,$(GENERATOR_SRCS))
+
+omp-csr/omp-csr-pim: CFLAGS:=$(CFLAGS) $(CFLAGS_OPENMP)
+omp-csr/omp-csr-pim: omp-csr/omp-csr-pim.c omp-csr/bitmap.h $(GRAPH500_SOURCES) \
+	$(addprefix generator/,$(GENERATOR_SRCS)) -lr -lsh
 
 xmt-csr/xmt-csr: CFLAGS:=$(CFLAGS) -pl xmt-csr/xmt-csr.pl
 xmt-csr/xmt-csr: xmt-csr/xmt-csr.c $(GRAPH500_SOURCES) \

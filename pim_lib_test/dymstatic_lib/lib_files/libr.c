@@ -29,7 +29,7 @@ void display_result_matrix(const float* matrix, const int matrix_size){
     printf("\n");
 }
 
-void execute_wrapped_function(FunctionEntry function, Function_Params* params) {
+void* execute_wrapped_function(FunctionEntry function, Function_Params* params) {
 
     int status = -1;
 
@@ -42,8 +42,37 @@ void execute_wrapped_function(FunctionEntry function, Function_Params* params) {
     }
 
     if (child_pid == 0) { 
-        if (params->result_type == INT) {
+        if (params->result_type != UNKNOWN) {
             function.func(params->a, params->b, params->result);
+        } else {
+            printf("This type is not supported in this version\n");
+        }
+        exit(EXIT_SUCCESS);
+    } else { 
+        if (wait(&status) == -1) {
+            perror("Wait failed");
+            exit(EXIT_FAILURE);
+        }
+
+        status = 0;
+    }
+}
+
+void* execute_wrapped_function_knn(FunctionEntry_knn function, Function_Params* params) {
+
+    int status = -1;
+
+    pid_t child_pid;
+    child_pid = fork();
+
+    if (child_pid == -1) {
+        perror("Fork failed");
+        exit(EXIT_FAILURE);
+    }
+
+    if (child_pid == 0) { 
+        if (params->result_type == UNKNOWN) {
+            function.func(params->a, params->b, params->c, params->d, params->result);
         } else {
             printf("This type is not supported in this version\n");
         }
@@ -153,7 +182,6 @@ struct SharedData {
 void execute_wrapped_function_old_64(FunctionEntry_diff function, Function_Params_diff* params) {
     int status = -1;
     int pos = 0;
-
     // Create a shared memory segment
     struct SharedData* shared_data = (struct SharedData*)mmap(NULL, sizeof(struct SharedData), PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
     if (shared_data == MAP_FAILED) {

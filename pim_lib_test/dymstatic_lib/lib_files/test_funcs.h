@@ -18,6 +18,7 @@
 #include <immintrin.h> 
 #include <emmintrin.h>
 #include <omp.h>
+// #include <mpi.h>
 
 extern int n;
 #define FP float
@@ -78,6 +79,9 @@ static  FP* generate_matrix(int matrix_size){
     return matrix;
 }
 
+// struct KNN_Pair **knn_search_distributed(matrix_t *local_data, int k,
+//                                          int prev_task, int next_task,
+//                                          int tasks_num);
 
 void multiplyMatrices(FP *matrix_a, FP *matrix_b, FP *matrix_result, 
                       int chunk_row, int chunk_col, int chunk_size, int matrix_size, int BLOCK_SIZE) {

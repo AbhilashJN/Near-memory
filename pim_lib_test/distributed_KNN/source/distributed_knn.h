@@ -32,6 +32,7 @@
 #ifndef __distributed_knn_h__
 #define __distributed_knn_h__
 
+// #include "test_funcs.h"
 
 #define MPI_TAG_OBJECT 1  // A tag to be used when sending/receiving byte arrays.
 #define MPI_MASTER 0      // The master task MPI_COMM_WORLD.
@@ -58,9 +59,9 @@
  *  neighbors for the corresponding point (the one in the same row) in
  *  local_data matrix.
  */
-struct KNN_Pair **knn_search_distributed(matrix_t *local_data, int k,
-                                         int prev_task, int next_task,
-                                         int tasks_num);
+// struct KNN_Pair **knn_search_distributed(matrix_t *local_data, int k,
+//                                          int prev_task, int next_task,
+//                                          int tasks_num);
 
  /**
   * Labels the nearest neighbors contained in given array by utilizing remote

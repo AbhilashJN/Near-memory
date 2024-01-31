@@ -3,6 +3,17 @@
 #include <stdint.h>
 // #include "../../graph500/omp-csr/bitmap.h"
 
+// struct KNN_Pair {
+//     double distance;
+//     int index;
+// };
+typedef struct {
+	double **data;             // Actual data of the matrix.
+	int32_t rows;              // Rows counter of the matrix.
+	int32_t cols;              // Columns counter of the matrix.
+    int32_t chunk_offset;      // Offset of this matrix, in its container
+                               // array, if it belongs to any.
+} matrix_t;
 
 typedef enum {
     CHAR,
@@ -41,6 +52,8 @@ typedef enum {
 typedef struct {
     void* a;
     void* b;
+    void* c;
+    void* d;
     void* result;
     void* shared_pointer;
     int size;
@@ -96,6 +109,11 @@ typedef struct {
     const char* name;
     void (*func)(void*, void*, void *, int , int , int, int , int);
 } FunctionEntry_mm;
+
+typedef struct {
+    const char* name;
+    void (*func)(void*, void*, void *, void*, void *);
+} FunctionEntry_knn;
 
 typedef struct {
     const char* name;

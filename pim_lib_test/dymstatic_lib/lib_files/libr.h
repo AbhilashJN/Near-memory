@@ -20,6 +20,8 @@
 
 extern int n; // Declare n as an external variable
 
+void* execute_wrapped_function(FunctionEntry function, Function_Params* params);
+void* execute_wrapped_function_knn(FunctionEntry_knn function, Function_Params* params);
 void execute_wrapped_function_pipe(FunctionEntry_diff function, Function_Params* params);
 void execute_wrapped_function_old_pipe(FunctionEntry_diff function, Function_Params* params);
 // void execute_wrapped_function_old_bit(FunctionEntry_diff_bit function, Function_Params_diff* params);

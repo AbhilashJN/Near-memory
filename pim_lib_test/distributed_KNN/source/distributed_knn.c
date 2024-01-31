@@ -17,6 +17,8 @@
 #include "matrix.h"
 #include "knn.h"
 #include "distributed_knn.h"
+#include "test_func.h"
+
 
 
 matrix_t *knn_labeling_distributed(struct KNN_Pair **knns, int points, int k,

@@ -19,6 +19,19 @@ extern int n;
         execute_wrapped_function(function_entry, &params); \
     }
 
+#define WRAP_FUNCTION_KNN(func, resultType) \
+    void* func##_pim(void* a, void* b, void* c, void* d, void* e) { \
+        Function_Params params; \
+        params.a = a; \
+        params.b = b; \
+        params.c = c; \
+        params.d = d; \
+        params.result = e; \
+        params.result_type = resultType; \
+        FunctionEntry_knn function_entry = {#func, func}; \
+        execute_wrapped_function_knn(function_entry, &params); \
+    }
+
 #define WRAP_FUNCTION_MM(func, resultType) \
     void* func##_pim(float *matrix_a, float *matrix_b, float *matrix_result, int matrix_size, int batch_size, int process_num) { \
         Function_Params_mm params; \
@@ -73,6 +86,7 @@ WRAP_FUNCTION(result_mul, INT)
 WRAP_FUNCTION(result_min, INT)
 // WRAP_FUNCTION_SINGLE_RETURN(dcmp)
 WRAP_FUNCTION_MM(multiplyMatrices, FLOAT)
+// WRAP_FUNCTION_KNN(knn_search_distributed, UNKNOWN)
 WRAP_ALLOC_FUNCTION(allocate_space_mm, INT)
 WRAP_ALLOC_FUNCTION(generate_matrix, FLOAT)
 WRAP_ALLOC_FUNCTION(allocate_space, INT64_T)

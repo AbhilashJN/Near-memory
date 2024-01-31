@@ -13,17 +13,17 @@
 #include <alloca.h>
 
 
-// static int64_t int64_fetch_add (int64_t* p, int64_t incr);
-// static int64_t int64_casval(int64_t* p, int64_t oldval, int64_t newval);
-// static int int64_cas(int64_t* p, int64_t oldval, int64_t newval);
+static int64_t int64_fetch_add (int64_t* p, int64_t incr);
+static int64_t int64_casval(int64_t* p, int64_t oldval, int64_t newval);
+static int int64_cas(int64_t* p, int64_t oldval, int64_t newval);
 
 #include "../graph500.h"
 #include "../xalloc.h"
 #include "../generator/graph_generator.h"
 #include "../timer.h"
-#include "../../dymstatic_lib/lib_files/test_funcs.h"
-#include "../../dymstatic_lib/lib_files/shlib.h"
-#include "../../dymstatic_lib/lib_files/libr.h"
+// #include "../../dymstatic_lib/lib_files/test_funcs.h"
+// #include "../../dymstatic_lib/lib_files/shlib.h"
+// #include "../../dymstatic_lib/lib_files/libr.h"
 
 #include "bitmap.h"
 
@@ -62,8 +62,8 @@ static int
 alloc_graph (int64_t nedge)
 {
   sz = (2*nv+2) * sizeof (*xoff);
-  // xoff = xmalloc_large_ext (sz);
-  xoff = mmap(NULL, sz, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+  xoff = xmalloc_large_ext (sz);
+//   xoff = mmap(NULL, sz, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
   if (!xoff) return -1;
   return 0;
 }
@@ -72,7 +72,7 @@ static void
 free_graph (void)
 {
   xfree_large (xadjstore);
-  // xfree_large (xoff);
+  xfree_large (xoff);
 }
 
 #define XOFF(k) (xoff[2*(k)])
@@ -173,7 +173,7 @@ scatter_edge (const int64_t i, const int64_t j)
   // FILE* fp = fopen("result3.txt", "a"); 
   int64_t where, where1;
   // printf("%d ", XENDOFF(i));
-  where = int64_fetch_add_pim (&XENDOFF(i), 1);
+  where = int64_fetch_add (&XENDOFF(i), 1);
   // printf("%d ", XENDOFF(i));
   // where = int64_fetch_add (&XENDOFF(i), 1);
   // printf("%d ", XENDOFF(i));
@@ -354,7 +354,7 @@ bfs_top_down_step(int64_t *bfs_tree, int64_t *vlist, int64_t *local, int64_t *k1
 		} else {
 		  // int64_t voff = int64_fetch_add (k2_p, THREAD_BUF_LEN, NULL), vk;
       // printf("here\n");
-      int64_t voff = int64_fetch_add_pim (k2_p, THREAD_BUF_LEN), vk;
+      int64_t voff = int64_fetch_add (k2_p, THREAD_BUF_LEN), vk;
 		  assert (voff + THREAD_BUF_LEN <= nv);
 		  for (vk = 0; vk < THREAD_BUF_LEN; ++vk)
 		    vlist[voff + vk] = local[vk];
@@ -455,96 +455,96 @@ destroy_graph (void)
 {
   free_graph ();
 }
-// int counter0 = 0, counter1 = 0, counter2 = 0;
-// #if defined(_OPENMP)
-// #if defined(__GNUC__)||defined(__INTEL_COMPILER)
-// int64_t
-// int64_fetch_add (int64_t* p, int64_t incr)
-// {
-//   counter0++;
+int counter0 = 0, counter1 = 0, counter2 = 0;
+#if defined(_OPENMP)
+#if defined(__GNUC__)||defined(__INTEL_COMPILER)
+int64_t
+int64_fetch_add (int64_t* p, int64_t incr)
+{
+  counter0++;
 //   printf("counter 0 is: %d", counter0);
-//   return __sync_fetch_and_add (p, incr);
+  return __sync_fetch_and_add (p, incr);
   
-// }
-// int64_t
-// int64_casval(int64_t* p, int64_t oldval, int64_t newval)
-// {
-//   return __sync_val_compare_and_swap (p, oldval, newval);
-// }
-// int
-// int64_cas(int64_t* p, int64_t oldval, int64_t newval)
-// {
-//   return __sync_bool_compare_and_swap (p, oldval, newval);
-// }
-// #else
-// /* XXX: These are not correct, but suffice for the above uses. */
-// int64_t
-// int64_fetch_add (int64_t* p, int64_t incr)
-// {
-//   int64_t t;
-//   OMP("omp critical") {
-//     t = *p;
-//     *p += incr;
-//   }
-//   counter1++;
-//   printf("counter 1 is: %d", counter1);
-//   OMP("omp flush (p)");
-//   return t;
-// }
-// int64_t
-// int64_casval(int64_t* p, int64_t oldval, int64_t newval)
-// {
-//   int64_t v;
-//   OMP("omp critical (CAS)") {
-//     v = *p;
-//     if (v == oldval)
-//       *p = newval;
-//   }
-//   OMP("omp flush (p)");
-//   return v;
-// }
-// int
-// int64_cas(int64_t* p, int64_t oldval, int64_t newval)
-// {
-//   int out = 0;
-//   OMP("omp critical (CAS)") {
-//     int64_t v = *p;
-//     if (v == oldval) {
-//       *p = newval;
-//       out = 1;
-//     }
-//   }
-//   OMP("omp flush (p)");
-//   return out;
-// }
-// #endif
-// #else
-// int64_t
-// int64_fetch_add (int64_t* p, int64_t incr)
-// {
-//   int64_t t = *p;
-//   *p += incr;
-//   counter2++;
-//   printf("counter 2 is: %d", counter2);
-//   return t;
-// }
-// int64_t
-// int64_casval(int64_t* p, int64_t oldval, int64_t newval)
-// {
-//   int64_t v = *p;
-//   if (v == oldval)
-//     *p = newval;
-//   return v;
-// }
-// int
-// int64_cas(int64_t* p, int64_t oldval, int64_t newval)
-// {
-//   int64_t v = *p;
-//   int out = 0;
-//   if (v == oldval) {
-//     *p = newval;
-//     out = 1;
-//   }
-//   return out;
-// }
-// #endif
+}
+int64_t
+int64_casval(int64_t* p, int64_t oldval, int64_t newval)
+{
+  return __sync_val_compare_and_swap (p, oldval, newval);
+}
+int
+int64_cas(int64_t* p, int64_t oldval, int64_t newval)
+{
+  return __sync_bool_compare_and_swap (p, oldval, newval);
+}
+#else
+/* XXX: These are not correct, but suffice for the above uses. */
+int64_t
+int64_fetch_add (int64_t* p, int64_t incr)
+{
+  int64_t t;
+  OMP("omp critical") {
+    t = *p;
+    *p += incr;
+  }
+  counter1++;
+  printf("counter 1 is: %d", counter1);
+  OMP("omp flush (p)");
+  return t;
+}
+int64_t
+int64_casval(int64_t* p, int64_t oldval, int64_t newval)
+{
+  int64_t v;
+  OMP("omp critical (CAS)") {
+    v = *p;
+    if (v == oldval)
+      *p = newval;
+  }
+  OMP("omp flush (p)");
+  return v;
+}
+int
+int64_cas(int64_t* p, int64_t oldval, int64_t newval)
+{
+  int out = 0;
+  OMP("omp critical (CAS)") {
+    int64_t v = *p;
+    if (v == oldval) {
+      *p = newval;
+      out = 1;
+    }
+  }
+  OMP("omp flush (p)");
+  return out;
+}
+#endif
+#else
+int64_t
+int64_fetch_add (int64_t* p, int64_t incr)
+{
+  int64_t t = *p;
+  *p += incr;
+  counter2++;
+  printf("counter 2 is: %d", counter2);
+  return t;
+}
+int64_t
+int64_casval(int64_t* p, int64_t oldval, int64_t newval)
+{
+  int64_t v = *p;
+  if (v == oldval)
+    *p = newval;
+  return v;
+}
+int
+int64_cas(int64_t* p, int64_t oldval, int64_t newval)
+{
+  int64_t v = *p;
+  int out = 0;
+  if (v == oldval) {
+    *p = newval;
+    out = 1;
+  }
+  return out;
+}
+#endif

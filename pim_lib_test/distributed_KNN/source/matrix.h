@@ -80,7 +80,7 @@ typedef struct {
  *
  * On successful creation returns the matrix object. On failure, returns
  * NULL.
- */ . . 
+ */ 
 matrix_t *matrix_create(int32_t rows, int32_t cols);
 
 /**
