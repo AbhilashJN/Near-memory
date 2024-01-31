@@ -81,6 +81,10 @@ int main(int argc, char const *argv[])
     check_result_matrix(matrix_result_sh, matrix_result, p.matrix_size);
   #endif
 
+  free(matrix_a_sh);
+  free(matrix_b_sh);
+  free(matrix_result_sh);
+
   return 0;
 
 /* debug history */
@@ -138,10 +142,5 @@ int main(int argc, char const *argv[])
     // gettimeofday(&startall, NULL);
     // multiplyMatrices_pim(matrix_a_sh, matrix_b_sh, matrix_result_sh, p.matrix_size, p.batch_size, p.child_process_number);
        // gettimeofday(&startall, NULL);
-
-//   free(matrix_a);
-//   free(matrix_b);
-//   free(matrix_result);
-
 
 }
