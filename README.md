@@ -59,7 +59,9 @@
     mv make.inc-inuse make.inc
     sh combine.sh                                # compile static & dynamic libraries
     make omp-csr/omp-csr                         # compile
+    make omp-csr/omp-csr-pim                     # compile pim
 #### single run: 
     ./omp-csr/omp-csr (-s 4 -e 10)               # (-s 4 -e 10), s for size, e for edge factor
+    ./omp-csr/omp-csr-pim (-s 4 -e 10)           # (-s 4 -e 10), s for size, e for edge factor
 
 
