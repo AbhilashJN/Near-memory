@@ -48,7 +48,7 @@
     bash kernel.sh                   # only if using vtune & you want to recompile the kernel to 5.10.198 version
 
 ## Execution instructions:
-### arith & matric_mul
+### arith & matric_mul (@Lin, make sure these commands output the runtime and/or other metrics like throughput in terms of the number of operations)
     cd expr/pim_lib_test/static_lib_test/
     sh combine.sh                                # compile static & dynamic libraries
     make all                                     # compile
