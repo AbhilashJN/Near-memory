@@ -21,7 +21,7 @@ mm_pim: matrix_mul.c
 arith_pim: arith_pim.c
 	$(CC) $(INCLUDE_DIRS) -o arith_pim arith_pim.c $(LDFLAGS)
 
-all: mm_cpu arith_cpu mm_cpu_veri mm_pim arith_pim
+all: mm_cpu arith_cpu mm_cpu_veri arith_pim mm_pim
 
 clean:
 	rm -f matrix_cpu arith_cpu matrix_cpu_veri matrix_mul arith_pim

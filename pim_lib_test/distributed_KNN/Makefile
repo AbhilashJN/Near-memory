@@ -1,10 +1,11 @@
 CC=mpicc
 CFLAGS=-O3 -Wall -Wextra -lm -fopenmp -std=c99
+# INCLUDE_DIRS = -I../../dymstatic_lib/lib_files
 
 results=""
 indexes=""
 
-all: non_blocking blocking
+all: non_blocking non_blocking_pim
 
 non_blocking: bin_dir
 	$(CC) source/testing.c source/distributed_knn.c source/knn.c source/matrix.c \
@@ -12,7 +13,7 @@ non_blocking: bin_dir
 
 non_blocking_pim: bin_dir
 	$(CC) source/testing_pim.c source/distributed_knn.c source/knn.c source/matrix.c \
-		-o bin/non_blocking_knn_pim $(CFLAGS) -L. -lr -lsh -Wl,-rpath=. -fPIC
+		-o bin/non_blocking_knn_pim $(CFLAGS) -L. -lr -lsh -Wl,-rpath=. -fPIC -D USEPIM
 
 # blocking: bin_dir
 # 	$(CC) source/testing.c source/distributed_knn_blocking.c source/knn.c source/matrix.c \

@@ -17,8 +17,10 @@
 #include "matrix.h"
 #include "knn.h"
 #include "distributed_knn.h"
-#include "test_func.h"
 
+#ifdef USEPIM
+    #include "../../dymstatic_lib/lib_files/test_func_knn.h"
+#endif
 
 
 matrix_t *knn_labeling_distributed(struct KNN_Pair **knns, int points, int k,

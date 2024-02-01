@@ -1,7 +1,7 @@
 #ifndef __STRUCTS__
 #define __STRUCTS__
 #include <stdint.h>
-// #include "../../graph500/omp-csr/bitmap.h"
+#include "../../graph500/omp-csr/bitmap.h"
 
 // struct KNN_Pair {
 //     double distance;

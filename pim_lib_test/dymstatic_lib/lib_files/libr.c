@@ -60,34 +60,34 @@ void* execute_wrapped_function(FunctionEntry function, Function_Params* params) 
 
 void* execute_wrapped_function_knn(FunctionEntry_knn function, Function_Params* params) {
 
-    int status = -1;
+    // int status = -1;
 
-    pid_t child_pid;
-    child_pid = fork();
+    // pid_t child_pid;
+    // child_pid = fork();
 
-    if (child_pid == -1) {
-        perror("Fork failed");
-        exit(EXIT_FAILURE);
-    }
+    // if (child_pid == -1) {
+    //     perror("Fork failed");
+    //     exit(EXIT_FAILURE);
+    // }
 
-    if (child_pid == 0) { 
+    // if (child_pid == 0) { 
         if (params->result_type == UNKNOWN) {
             function.func(params->a, params->b, params->c, params->d, params->result);
         } else {
             printf("This type is not supported in this version\n");
         }
-        exit(EXIT_SUCCESS);
-    } else { 
-        if (wait(&status) == -1) {
-            perror("Wait failed");
-            exit(EXIT_FAILURE);
-        }
+    //     exit(EXIT_SUCCESS);
+    // } else { 
+    //     if (wait(&status) == -1) {
+    //         perror("Wait failed");
+    //         exit(EXIT_FAILURE);
+    //     }
 
-        status = 0;
-    }
+    //     status = 0;
+    // }
 }
 
-void execute_wrapped_function_mm(FunctionEntry_mm function, Function_Params_mm* params) {
+void* execute_wrapped_function_mm(FunctionEntry_mm function, Function_Params_mm* params) {
 
     int BLOCK_SIZE = params->batch_size;
     int matrix_size = params->matrix_size;
@@ -245,7 +245,7 @@ void execute_wrapped_function_old_pipe(FunctionEntry_diff function, Function_Par
         int* child_result = function.func(params->a, params->b);
 
         // Write the result to the pipe
-        write(pipe_fd[1], child_result, n * sizeof(int));
+        write(pipe_fd[1], child_result, params->size * sizeof(int));
         close(pipe_fd[1]);
         // printf("got here!\n");
         status = 0;
@@ -262,7 +262,7 @@ void execute_wrapped_function_old_pipe(FunctionEntry_diff function, Function_Par
         }
 
         // Read the result from the pipe and store it in params->result
-        read(pipe_fd[0], params->result, n * sizeof(int));
+        read(pipe_fd[0], params->result, params->size * sizeof(int));
         close(pipe_fd[0]);
     }
 }
@@ -287,7 +287,7 @@ void execute_wrapped_function_pipe(FunctionEntry_diff function, Function_Params*
     if (child_pid == 0) { // Child process
         close(pipe_fd[0]);
 
-        int* child_result = (int*) malloc (n * sizeof(int));
+        int* child_result = (int*) malloc (params->size * sizeof(int));
         child_result = function.func(params->a, params->b);
 
         long total_written = 0;
@@ -295,10 +295,10 @@ void execute_wrapped_function_pipe(FunctionEntry_diff function, Function_Params*
         
 
         //child first chunk
-        if(TRANSFER_SIZE <= n)
+        if(TRANSFER_SIZE <= params->size)
             chunk_size1 = TRANSFER_SIZE;
         else
-            chunk_size1 = n;
+            chunk_size1 = params->size;
         // printf("%d\n", chunk_size1);
 
         // int* child_result1 = (int*)malloc(chunk_size1 * sizeof(int));
@@ -323,18 +323,18 @@ void execute_wrapped_function_pipe(FunctionEntry_diff function, Function_Params*
         // printf("child write: %d\n", total_written);
         // printf("child write: %d\n", total_written/sizeof(int));
         kill(getppid(), SIGUSR2);
-        if(total_written/sizeof(int) >= n)
+        if(total_written/sizeof(int) >= params->size)
             goto end;
 
-        while (total_written/sizeof(int) < n) {
+        while (total_written/sizeof(int) < params->size) {
             while(!child_ready)
                 pause();
             
             // printf("Child: Parent is ready. Proceeding...\n");
 
             int chunk_size = CHUNK_SIZE;
-            if (n - total_written/sizeof(int) < chunk_size) {
-                chunk_size = n - total_written/sizeof(int);
+            if (params->size - total_written/sizeof(int) < chunk_size) {
+                chunk_size = params->size - total_written/sizeof(int);
             }
             // printf("chunk size is: %d\n", CHUNK_SIZE);
             // printf("total is: %d\n", n);
@@ -368,7 +368,7 @@ void execute_wrapped_function_pipe(FunctionEntry_diff function, Function_Params*
             // printf("write integers: %ld\n", total_num);
 
             // If we've written a chunk of 16000 integers, wait for the parent to acknowledge
-            if (total_num % TRANSFER_SIZE == 0 || total_num == n) {
+            if (total_num % TRANSFER_SIZE == 0 || total_num == params->size) {
                 // printf("Child: Waiting for parent's signal...\n");
                 fflush(stdout);
                 kill(getppid(), SIGUSR2); // Send a signal to the parent
@@ -381,7 +381,7 @@ void execute_wrapped_function_pipe(FunctionEntry_diff function, Function_Params*
 
                 child_ready = 0;
             }
-            if(total_num == n)
+            if(total_num == params->size)
                 goto end;
         }
 
@@ -401,7 +401,7 @@ void execute_wrapped_function_pipe(FunctionEntry_diff function, Function_Params*
         long total_read = 0;
         // char child_ack;
 
-        while (total_read / sizeof(int) < n) {
+        while (total_read / sizeof(int) < params->size) {
 
             while (!parent_ready) {
                 pause();
@@ -414,8 +414,8 @@ void execute_wrapped_function_pipe(FunctionEntry_diff function, Function_Params*
             // else    
             //     chunk_size = n;
 
-            if (n - total_read/sizeof(int) < chunk_size) {
-                chunk_size = n - total_read/sizeof(int);
+            if (params->size - total_read/sizeof(int) < chunk_size) {
+                chunk_size = params->size - total_read/sizeof(int);
             }
             // printf("chunk_size parent: %d\n", chunk_size);
 
@@ -436,7 +436,7 @@ void execute_wrapped_function_pipe(FunctionEntry_diff function, Function_Params*
             // printf("read: %ld\n", total_num);
 
             // If the child has written 15000 integers, acknowledge to let it continue
-            if (total_num % TRANSFER_SIZE == 0 || total_num == n) {
+            if (total_num % TRANSFER_SIZE == 0 || total_num == params->size) {
                 printf("Parent: Sending signal to child to continue.\n");
                 // printf("I'm here\n");
                 // fflush(stdout);
@@ -453,7 +453,7 @@ void execute_wrapped_function_pipe(FunctionEntry_diff function, Function_Params*
                 parent_ready = 0;
                 // printf("I'm here\n");
             }
-            if(total_num >= n)
+            if(total_num >= params->size)
                 break;
         }
 

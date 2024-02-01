@@ -7,8 +7,9 @@
 #include "knn.h"
 #include "matrix.h"
 
-#include "../dymstatic_lib/lib_files/libr.h"
-#include "../dymstatic_lib/lib_files/shlib.h"
+#include "../../dymstatic_lib/lib_files/libr.h"
+#include "../../dymstatic_lib/lib_files/shlib.h"
+#include "../../dymstatic_lib/lib_files/wrap_knn.h"
 
 #ifdef BLOCKING_COMMUNICATIONS
     #include "distributed_knn_blocking.h"
@@ -73,7 +74,7 @@ int main(int argc, char *argv[])
     MPI_Barrier(MPI_COMM_WORLD);
     gettimeofday(&start, NULL);
 
-    struct KNN_Pair **results = knn_search_distributed(
+    struct KNN_Pair **results = knn_search_distributed_pim(
             initial_data, k, prev_task, next_task, tasks_num);
 
     MPI_Barrier(MPI_COMM_WORLD);
@@ -156,6 +157,9 @@ int main(int argc, char *argv[])
 
         free(success);
         free(total);
+
+        double accuracy = ((double) total_valid / (double) total_all) * 100.0;
+        printf("k = %d - classification accuracy: %2.1f %%\n", k, accuracy);
 
         if (test_fn && strcmp(test_fn, ""))
             verify_classification(test_fn, k, accuracy);

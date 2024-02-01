@@ -2,11 +2,6 @@
 #define __LIBSH_H__
 
 #include "libr.h"
-#include "structs.h"
-#include "test_funcs.h"
-sem_t func_semaphore;
-
-extern int n;
 
 #define WRAP_FUNCTION(func, resultType) \
     void* func##_pim(void* a, void* b, void* c) { \
@@ -80,19 +75,6 @@ extern int n;
         FunctionEntry_alloc function_entry = {#func, func}; \
         return execute_wrapped_alloc_function(function_entry, &params); \
     }
-
-WRAP_FUNCTION(result_add, INT)
-WRAP_FUNCTION(result_mul, INT)
-WRAP_FUNCTION(result_min, INT)
-// WRAP_FUNCTION_SINGLE_RETURN(dcmp)
-WRAP_FUNCTION_MM(multiplyMatrices, FLOAT)
-// WRAP_FUNCTION_KNN(knn_search_distributed, UNKNOWN)
-WRAP_ALLOC_FUNCTION(allocate_space_mm, INT)
-WRAP_ALLOC_FUNCTION(generate_matrix, FLOAT)
-WRAP_ALLOC_FUNCTION(allocate_space, INT64_T)
-WRAP_FUNCTION_SINGLE_RETURN_64(int64_cas, INT)
-WRAP_FUNCTION_SINGLE_RETURN_64(int64_casval, INT64_T)
-WRAP_FUNCTION_SINGLE_RETURN_64(int64_fetch_add, INT64_T)
 
 
 /* old macros */

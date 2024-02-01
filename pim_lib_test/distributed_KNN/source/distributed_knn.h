@@ -59,9 +59,9 @@
  *  neighbors for the corresponding point (the one in the same row) in
  *  local_data matrix.
  */
-// struct KNN_Pair **knn_search_distributed(matrix_t *local_data, int k,
-//                                          int prev_task, int next_task,
-//                                          int tasks_num);
+struct KNN_Pair **knn_search_distributed(matrix_t *local_data, int k,
+                                         int prev_task, int next_task,
+                                         int tasks_num);
 
  /**
   * Labels the nearest neighbors contained in given array by utilizing remote

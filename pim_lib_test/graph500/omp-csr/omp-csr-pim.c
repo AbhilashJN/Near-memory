@@ -23,6 +23,7 @@
 #include "../timer.h"
 #include "../../dymstatic_lib/lib_files/test_funcs.h"
 #include "../../dymstatic_lib/lib_files/shlib.h"
+#include "../../dymstatic_lib/lib_files/wrap_g.h"
 #include "../../dymstatic_lib/lib_files/libr.h"
 
 #include "bitmap.h"

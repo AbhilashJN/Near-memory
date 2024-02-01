@@ -8,9 +8,10 @@
 #include <time.h>
 #include <assert.h>
 #include "timer.h"
-#include "structs.h"
+// #include "structs.h"
 #include "shlib.h"
 #include "libr.h"
+#include "wrap_arith.h"
 
 #define PRINT(fmt, ...)             printf(fmt "\n", ##__VA_ARGS__)
 

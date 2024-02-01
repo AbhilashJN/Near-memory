@@ -230,6 +230,8 @@ int main(int argc, char *argv[])
 
         free(success);
         free(total);
+        
+        double accuracy = ((double) total_valid / (double) total_all) * 100.0;
 
         if (test_fn && strcmp(test_fn, ""))
             verify_classification(test_fn, k, accuracy);

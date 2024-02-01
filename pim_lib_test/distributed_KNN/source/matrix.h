@@ -32,15 +32,16 @@
 #define __matrix_h__
 
 #include <stdint.h>
+#include "../../dymstatic_lib/lib_files/structs.h"
 
 
-typedef struct {
-	double **data;             // Actual data of the matrix.
-	int32_t rows;              // Rows counter of the matrix.
-	int32_t cols;              // Columns counter of the matrix.
-    int32_t chunk_offset;      // Offset of this matrix, in its container
-                               // array, if it belongs to any.
-} matrix_t;
+// typedef struct {
+// 	double **data;             // Actual data of the matrix.
+// 	int32_t rows;              // Rows counter of the matrix.
+// 	int32_t cols;              // Columns counter of the matrix.
+//     int32_t chunk_offset;      // Offset of this matrix, in its container
+//                                // array, if it belongs to any.
+// } matrix_t;
 
 
 /**

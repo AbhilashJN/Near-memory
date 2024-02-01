@@ -10,9 +10,9 @@
 #include <cblas.h>
 
 #include "paras.h"
-#include "test_funcs.h"
 #include "shlib.h"
 #include "libr.h"
+#include "wrap_arith.h"
 
 int n = 10;
 #define MATRIX_SIZE 10000
