@@ -57,6 +57,7 @@ typedef struct {
     void* result;
     void* shared_pointer;
     int size;
+    int proc;
     ResultType result_type;
 } Function_Params;
 
@@ -117,7 +118,7 @@ typedef struct {
 
 typedef struct {
     const char* name;
-    void* (*func)(void);
+    void* (*func)(void*);
 } FunctionEntry_alloc;
 
 /* old stuffs*/

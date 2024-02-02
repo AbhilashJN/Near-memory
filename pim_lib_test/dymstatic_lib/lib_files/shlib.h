@@ -3,14 +3,18 @@
 
 #include "libr.h"
 
+extern int p;
+extern int n;
+
 #define WRAP_FUNCTION(func, resultType) \
     void* func##_pim(void* a, void* b, void* c) { \
         Function_Params params; \
         params.a = a; \
         params.b = b; \
         params.result = c; \
+        params.proc = p; \
         params.result_type = resultType; \
-        FunctionEntry function_entry = {#func, func}; \
+        FunctionEntry function_entry = {#func, (void*)func}; \
         execute_wrapped_function(function_entry, &params); \
     }
 
@@ -23,7 +27,7 @@
         params.d = d; \
         params.result = e; \
         params.result_type = resultType; \
-        FunctionEntry_knn function_entry = {#func, func}; \
+        FunctionEntry_knn function_entry = {#func, (void*)func}; \
         execute_wrapped_function_knn(function_entry, &params); \
     }
 
@@ -37,7 +41,7 @@
         params.matrix_size = matrix_size; \
         params.process_num = process_num; \
         params.result_type = resultType; \
-        FunctionEntry_mm function_entry = {#func, func}; \
+        FunctionEntry_mm function_entry = {#func, (void*)func}; \
         execute_wrapped_function_mm(function_entry, &params); \
     }
 
@@ -61,7 +65,7 @@
         params.result_t = result_type; \
         params.i = 0; \
         params.resultmp = (int64_t*)mmap(NULL, 10 * sizeof(int64_t), PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0); \
-        FunctionEntry_diff function_entry = {#func, func}; \
+        FunctionEntry_diff function_entry = {#func, (void*)func}; \
         execute_wrapped_function_old_64(function_entry, &params); \
         return_value = params.resultmp[0]; \
         return return_value; \
@@ -72,7 +76,7 @@
         Function_Params params; \
         params.size = size; \
         params.result_type = resultType; \
-        FunctionEntry_alloc function_entry = {#func, func}; \
+        FunctionEntry_alloc function_entry = {#func, (void*)func}; \
         return execute_wrapped_alloc_function(function_entry, &params); \
     }
 

@@ -16,6 +16,7 @@
 #define PRINT(fmt, ...)             printf(fmt "\n", ##__VA_ARGS__)
 
 int n = 1047483647;
+int p = 1;
 
 void ex_pointer(int* a, int* b){
     int* tmp = a;
@@ -23,7 +24,7 @@ void ex_pointer(int* a, int* b){
     b = tmp;
 }
 
-void validation(const int* c, const int* d, int* result, int* result_checker){
+void validation(int* c, int* d, int* result, int* result_checker){
     struct timeval startall, stopall;
     // clock_t end_new = clock();
     gettimeofday(&startall, NULL);
@@ -51,8 +52,11 @@ void validation(const int* c, const int* d, int* result, int* result_checker){
 
 int main(int argc, char *argv[]) {
     
-    if (argc > 1)
+    if (argc > 1){
         n = atoi(argv[1]);
+        p = atoi(argv[2]);
+    }
+        
 
     struct timeval startall, stopall;
 

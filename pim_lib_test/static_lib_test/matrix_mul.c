@@ -12,7 +12,7 @@
 #include "paras.h"
 #include "shlib.h"
 #include "libr.h"
-#include "wrap_arith.h"
+#include "wrap_mm.h"
 
 int n = 10;
 #define MATRIX_SIZE 10000

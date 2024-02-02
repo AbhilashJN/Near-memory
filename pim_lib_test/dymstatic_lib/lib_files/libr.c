@@ -29,34 +29,97 @@ void display_result_matrix(const float* matrix, const int matrix_size){
     printf("\n");
 }
 
+#define TYPE int
 void* execute_wrapped_function(FunctionEntry function, Function_Params* params) {
 
     int status = -1;
+    int proc_num = params->proc;
+    int chunk_size = n / proc_num;
+    size_t result_size;
 
-    pid_t child_pid;
-    child_pid = fork();
-
-    if (child_pid == -1) {
-        perror("Fork failed");
-        exit(EXIT_FAILURE);
+    switch (params->result_type) {
+        case INT:
+            #undef TYPE
+            #define TYPE int
+            result_size = sizeof(int);
+            break;
+        case DOUBLE:
+            #undef TYPE
+            #define TYPE double
+            result_size = sizeof(double);
+            break;
+        case FLOAT:
+            #undef TYPE
+            #define TYPE float
+            result_size = sizeof(float);
+            break;
+        case CHAR:
+            #undef TYPE
+            #define TYPE char
+            result_size = sizeof(char);
+            break;
+        case INT64_T:
+            #undef TYPE
+            #define TYPE int64_t
+            result_size = sizeof(int64_t);
+            break;
+        default:
+            printf("This type is not supported in this version\n");
+            return NULL;
     }
 
-    if (child_pid == 0) { 
-        if (params->result_type != UNKNOWN) {
-            function.func(params->a, params->b, params->result);
-        } else {
-            printf("This type is not supported in this version\n");
-        }
-        exit(EXIT_SUCCESS);
-    } else { 
-        if (wait(&status) == -1) {
-            perror("Wait failed");
+    for(int proc = 0; proc < proc_num; proc++){
+        pid_t child_pid;
+        child_pid = fork();
+
+        if (child_pid == -1) {
+            perror("Fork failed");
             exit(EXIT_FAILURE);
         }
 
-        status = 0;
+        if (child_pid == 0) { 
+            int start_index = proc * chunk_size;
+            int end_index = (proc == proc_num - 1) ? n : (proc + 1) * chunk_size;
+
+            // handle boundary
+            if (proc == proc_num - 1) {
+                chunk_size = end_index - start_index;
+            }
+
+            int shared_mem_size = chunk_size * result_size;
+
+            TYPE* shared_a = mmap(NULL, shared_mem_size, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+            TYPE* shared_b = mmap(NULL, shared_mem_size, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+            TYPE* shared_result = mmap(NULL, shared_mem_size, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+
+            for (int i = start_index; i < end_index; i++) {
+                (shared_a)[i - start_index] = ((TYPE*)params->a)[i];
+                (shared_b)[i - start_index] = ((TYPE*)params->b)[i];
+            }
+
+            if (params->result_type != UNKNOWN) {
+                function.func(shared_a, shared_b, shared_result);
+            } else {
+                printf("This type is not supported in this version\n");
+            }
+
+            for (int i = start_index; i < end_index; i++) {
+                ((TYPE*)params->result)[i] = (shared_result)[i - start_index];
+            }
+
+            // Clean up shared memory for this child
+            munmap(shared_a, shared_mem_size);
+            munmap(shared_b, shared_mem_size);
+            munmap(shared_result, shared_mem_size);
+
+            exit(EXIT_SUCCESS);
+        }
     }
+
+    pid_t all_child_pid;
+    while((all_child_pid = wait(&status)) > 0);
 }
+
 
 void* execute_wrapped_function_knn(FunctionEntry_knn function, Function_Params* params) {
 

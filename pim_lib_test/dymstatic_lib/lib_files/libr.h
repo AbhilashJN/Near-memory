@@ -17,6 +17,9 @@
 
 #include "structs.h"
 
+extern int p;
+extern int n;
+
 void* execute_wrapped_function(FunctionEntry function, Function_Params* params);
 void* execute_wrapped_function_mm(FunctionEntry_mm function, Function_Params_mm* params);
 void* execute_wrapped_function_knn(FunctionEntry_knn function, Function_Params* params);
