@@ -45,39 +45,39 @@
     bash pack.sh
     bash setenv.sh 
     bash vtune.sh
-    bash kernel.sh                   # only if using vtune & you want to recompile the kernel to 5.10.198 version
+    bash kernel.sh                                                      # only if using vtune & you want to recompile the kernel to 5.10.198 version
 
 ## Execution instructions:
 ### arith & matric_mul (@Lin, make sure these commands output the runtime and/or other metrics like throughput in terms of the number of operations)
     cd expr/pim_lib_test/static_lib_test/
-    sh combine.sh                                # compile static & dynamic libraries
-    make all                                     # compile
+    sh combine.sh                                                       # compile static & dynamic libraries
+    make all                                                            # compile
 #### single run: 
-    ./arith_cpu (n)                              # CPU, n = INT_MAX
-    ./arith_pim (n)                              # PIM, n = INT_MAX, can use (usr/bin/time --verbose)
+    /usr/bin/time -v ./arith_cpu (n) (proc)                             # CPU, n = INT_MAX, proc = 1 (DEFAULT)
+    /usr/bin/time -v ./arith_pim (n) (proc)                             # PIM, n = INT_MAX, proc = 1 (DEFAULT)
 
-    ./matrix_cpu (-m 10000 -c 10 -b 100)         # CPU, (-m 10000 -c 10 -b 100), m is matrix size, c is process number, b is block size
-    ./matrix_cpu_veri (-m 10000 -c 10 -b 100)    # CPU, (-m 10000 -c 10 -b 100), m is matrix size, c is process number, b is block size
-    ./matrix_mul (-m 10000 -c 10 -b 100)         # PIM, (-m 10000 -c 10 -b 100), m is matrix size, c is process number, b is block size
-    bash vtune_mm.sh                             # PIM, need to change the configuration in this script, at least take the comments off
+    /usr/bin/time -v ./matrix_cpu (-m 10000 -c 10 -b 100)               # CPU, (-m 10000 -c 10 -b 100), m is matrix size, c is process number, b is block size
+    /usr/bin/time -v ./matrix_cpu_veri (-m 10000 -c 10 -b 100)          # CPU, (-m 10000 -c 10 -b 100), m is matrix size, c is process number, b is block size
+    /usr/bin/time -v ./matrix_mul (-m 10000 -c 10 -b 100)               # PIM, (-m 10000 -c 10 -b 100), m is matrix size, c is process number, b is block size
+    bash vtune_mm.sh                                                    # PIM, need to change the configuration in this script, at least take the comments off
     
 ### graph500
     cd expr/pim_lib_test/graph500
     cp make.inc-inuse make.inc
-    sh combine.sh                                # compile static & dynamic libraries
-    make all                                     # make everything
+    sh combine.sh                                                       # compile static & dynamic libraries
+    make all                                                            # make everything
         or
-    make omp-csr/omp-csr                         # compile
-    make omp-csr/omp-csr-pim                     # compile pim
+    make omp-csr/omp-csr                                                # compile
+    make omp-csr/omp-csr-pim                                            # compile pim
 #### single run: 
-    ./omp-csr/omp-csr (-s 4 -e 10)               # (-s 4 -e 10), s for size, e for edge factor
-    ./omp-csr/omp-csr-pim (-s 4 -e 10)           # (-s 4 -e 10), s for size, e for edge factor
+    ./omp-csr/omp-csr (-s 4 -e 10)                                      # (-s 4 -e 10), s for size, e for edge factor
+    ./omp-csr/omp-csr-pim (-s 4 -e 10)                                  # (-s 4 -e 10), s for size, e for edge factor
 
 ### distributed_KNN
     cd expr/pim_lib_test/distributed_KNN
-    sh combine.sh                                # compile static & dynamic libraries
-    make all                                     # make everything
+    sh combine.sh                                                       # compile static & dynamic libraries
+    make all                                                            # make everything
 #### single run: 
     export OMP_NUM_THREADS=<threads_per_process>
-    make run p=<num_of_processes>                # run cpu testing
-    make run_pim p=<num_of_processes>            # run pim testing
+    make run p=<num_of_processes>                                       # run cpu testing
+    make run_pim p=<num_of_processes>                                   # run pim testing
