@@ -24,7 +24,7 @@ bin_dir:
 
 run:
 	mpirun -np $(p) ./bin/non_blocking_knn dataset/mnist_train.karas \
-			dataset/mnist_train_labels.karas 50 dataset/mnist_train_results.karas \
+			dataset/mnist_train_labels.karas $(p) dataset/mnist_train_results.karas \
 			dataset/mnist_train_results_indexes.karas
 
 runp:
@@ -32,7 +32,7 @@ runp:
 
 run_pim:
 	mpirun -np $(p) ./bin/non_blocking_knn_pim dataset/mnist_train.karas \
-			dataset/mnist_train_labels.karas 50 dataset/mnist_train_results.karas \
+			dataset/mnist_train_labels.karas $(p) dataset/mnist_train_results.karas \
 			dataset/mnist_train_results_indexes.karas
 
 run_p:

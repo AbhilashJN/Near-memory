@@ -34,6 +34,11 @@ void* execute_wrapped_function(FunctionEntry function, Function_Params* params) 
 
     int status = -1;
     int proc_num = params->proc;
+    int n = params->size;
+    if(n < proc_num){
+        printf("too much process than data to process!\n");
+        return;
+    }
     int chunk_size = n / proc_num;
     size_t result_size;
 

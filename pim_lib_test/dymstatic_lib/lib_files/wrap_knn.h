@@ -1,6 +1,8 @@
 #ifndef __WRAPKNN_H__
 #define __WRAPKNN_H__
 
+extern int n;
+
 #include "structs.h"
 #include "test_func_knn.h"
 

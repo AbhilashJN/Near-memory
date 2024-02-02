@@ -108,12 +108,12 @@ typedef struct {
 
 typedef struct {
     const char* name;
-    void (*func)(void*, void*, void *, int , int , int, int , int);
+    void (*func)(void*, void*, void*, int , int , int, int , int);
 } FunctionEntry_mm;
 
 typedef struct {
     const char* name;
-    void (*func)(void*, void*, void *, void*, void *);
+    void (*func)(void*, void*, void*, void*, void*);
 } FunctionEntry_knn;
 
 typedef struct {

@@ -13,6 +13,7 @@ extern int n;
         params.b = b; \
         params.result = c; \
         params.proc = p; \
+        params.size = n; \
         params.result_type = resultType; \
         FunctionEntry function_entry = {#func, (void*)func}; \
         execute_wrapped_function(function_entry, &params); \
@@ -45,17 +46,6 @@ extern int n;
         execute_wrapped_function_mm(function_entry, &params); \
     }
 
-// #define WRAP_FUNCTION_SINGLE_RETURN(func) \
-//     int func##_pim(const void* a, const void* b) { \
-//         Function_Params params; \
-//         params.a = a; \
-//         params.b = b; \
-//         params.result = (int*)malloc(sizeof(int)); \
-//         FunctionEntry function_entry = {#func, func}; \
-//         execute_wrapped_function(function_entry, &params); \
-//         return params.result; \
-//     }
-
 #define WRAP_FUNCTION_SINGLE_RETURN_64(func, result_type) \
     void* func##_pim(int64_t* a, int64_t b) { \
         Function_Params_diff params; \
@@ -82,6 +72,17 @@ extern int n;
 
 
 /* old macros */
+
+// #define WRAP_FUNCTION_SINGLE_RETURN(func) \
+//     int func##_pim(const void* a, const void* b) { \
+//         Function_Params params; \
+//         params.a = a; \
+//         params.b = b; \
+//         params.result = (int*)malloc(sizeof(int)); \
+//         FunctionEntry function_entry = {#func, func}; \
+//         execute_wrapped_function(function_entry, &params); \
+//         return params.result; \
+//     }
 
 // #define WRAP_FUNCTION_SINGLE_RETURN_BIT(func, result_type) \
 //     int64_t func##_pim(int64_t* a, bitmap_t* b, bitmap_t* c) { \
