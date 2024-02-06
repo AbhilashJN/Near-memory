@@ -63,7 +63,7 @@
     
 ### graph500
     cd expr/pim_lib_test/graph500
-    cp make.inc-inuse make.inc
+    cp make-incs/make.inc-inuse make.inc
     sh combine.sh                                                       # compile static & dynamic libraries
     make all                                                            # make everything
         or
