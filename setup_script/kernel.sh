@@ -8,10 +8,12 @@ cp -v /boot/config-$(uname -r) .config
 sudo apt update
 sudo apt install libncurses5
 sudo apt install libncurses-dev
+sudo apt install -y libelf-dev
 make menuconfig
 scripts/config --disable SYSTEM_TRUSTED_KEYS
 scripts/config --disable SYSTEM_REVOCATION_KEYS
-make -j 20
+sleep 2
+make -j 5
 sudo make modules_install
 sudo make install
 sudo update-initramfs -c -k 5.10.198
