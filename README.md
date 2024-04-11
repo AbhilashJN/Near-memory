@@ -47,7 +47,7 @@ make
 make install
 cd ../prog
 make
-
+```
 
 ### graph500
     cd expr/pim_lib_test/graph500
