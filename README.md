@@ -50,7 +50,7 @@ make
 ```
 
 ### graph500
-    cd expr/pim_lib_test/graph500
+    cd graph500
     cp make-incs/make.inc-inuse make.inc
     make omp-csr/omp-csr                                                     # compile
 #### single run: 
