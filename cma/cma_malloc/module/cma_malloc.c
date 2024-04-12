@@ -43,6 +43,7 @@ static long allocate(struct cma_space_request_struct* req){
     dma_addr_t dma_handle;
     int retval;
     if (req->size % PAGE_SIZE != 0) return -EINVAL;
+    dma_set_mask_and_coherent(dma_dev, DMA_BIT_MASK(64));
     cpu_addr = dma_alloc_coherent(dma_dev, req->size, &dma_handle, GFP_USER);
     if (cpu_addr == NULL){
         return -ENOMEM;
