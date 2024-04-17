@@ -2,7 +2,7 @@
 # See COPYING for license.
 CC = gcc -flto -fwhole-program
 CFLAGS = -g -std=c99 -Wall -O3 -march=native
-LDLIBS = -lm -lrt -L.
+LDLIBS = -lm -lrt
 
 ## Uncomment if you have libnuma and want a numactl-aware malloc.
 # LDLIBS += -lnuma
@@ -17,4 +17,3 @@ CFLAGS_OPENMP = -fopenmp
 
 ## Uncomment to build the MPI code using default compilers, etc.
 # BUILD_MPI = Yes
-
