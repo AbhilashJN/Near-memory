@@ -10,6 +10,7 @@
 // User include files
 #include "cma_malloc.h"
 #include "contiguousMalloc.h"
+#define PG_SIZE 4096
 #define DEBUG
 #ifdef DEBUG
     #define DEBUGPRINT 1
@@ -19,10 +20,24 @@
 
 #define maybe_printf(fmt, ...) do { if (DEBUGPRINT) fprintf(stderr, fmt, __VA_ARGS__); } while (0)
 
+size_t page_align_size(size_t size)
+{
+    size_t rem = size % PG_SIZE;
+    if (rem == 0)
+    {
+        return size;
+    }
+
+    printf("rem %lu, original size %lu, aligned size %lu\n", rem, size, size - rem + PG_SIZE);
+
+    return size - rem + PG_SIZE;
+}
+
 void* mallocContiguous(const size_t size, uintptr_t* const phys_addr){
+    const size_t aligned_size = page_align_size(size);
+
     struct cma_space_request_struct req = {
-        .size = size
-    };
+        .size = aligned_size};
     int fd = open(CMA_MALLOC_DEVICE_COMPLETE_FILENAME, O_RDWR);
     if (fd < 0){
         maybe_printf("Open failed! Error: %d (%s)\n", errno, strerror(errno));
@@ -34,14 +49,13 @@ void* mallocContiguous(const size_t size, uintptr_t* const phys_addr){
     }
     // We have everything, map the kernel address to userspace and be done!
     *phys_addr = req.real_addr;
-    void* map_addr = mmap(
-            NULL,
-            size,
-            PROT_READ|PROT_WRITE,
-            MAP_SHARED,
-            fd,
-            req.real_addr
-            );
+    void *map_addr = mmap(
+        NULL,
+        aligned_size,
+        PROT_READ | PROT_WRITE,
+        MAP_SHARED,
+        fd,
+        req.real_addr);
     if (map_addr == MAP_FAILED){
         maybe_printf("mmap failed: %d (%s)\n", errno, strerror(errno));
         return NULL;
@@ -54,10 +68,13 @@ void* mallocContiguous(const size_t size, uintptr_t* const phys_addr){
 
 int freeContiguous(const uintptr_t phys_addr, void* const ptr, const size_t length){
     // The kernel module requires only the physical address to release the contiguous memory
+    const size_t aligned_size = page_align_size(length);
+
     struct cma_space_request_struct req = {
         .real_addr = phys_addr
     };
-    if (munmap(ptr, length) != 0){
+    if (munmap(ptr, aligned_size) != 0)
+    {
         maybe_printf("Munmap failed: %d (%s)\n", errno, strerror(errno));
         return -1;
     }

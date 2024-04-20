@@ -58,6 +58,7 @@ static int
 alloc_graph (int64_t nedge)
 {
   sz = (2*nv+2) * sizeof (*xoff);
+  printf("xmalloc_large_ext 2 %lu\n", sz);
   xoff = xmalloc_large_ext (sz);
   if (!xoff) return -1;
   return 0;
@@ -66,7 +67,9 @@ alloc_graph (int64_t nedge)
 static void
 free_graph (void)
 {
+  printf("xfree destroy 1\n");
   xfree_large (xadjstore);
+  printf("xfree destroy 2\n");
   xfree_large (xoff);
 }
 
@@ -150,6 +153,7 @@ setup_deg_off (const struct packed_edge * restrict IJ, int64_t nedge)
 	XENDOFF(k) = XOFF(k);
     OMP("omp single") {
       XOFF(nv) = accum;
+      printf("xmalloc_large_ext 3 %lu\n", (XOFF(nv) + MINVECT_SIZE) * sizeof(*xadjstore));
       if (!(xadjstore = xmalloc_large_ext ((XOFF(nv) + MINVECT_SIZE) * sizeof (*xadjstore))))
 	err = -1;
       if (!err) {
@@ -369,6 +373,7 @@ make_bfs_tree (int64_t *bfs_tree_out, int64_t *max_vtx_out,
 
   *max_vtx_out = maxvtx;
 
+  printf("xmalloc_large 6 %lu\n", nv * sizeof(*vlist));
   vlist = xmalloc_large (nv * sizeof (*vlist));
   if (!vlist) return -1;
 
@@ -424,6 +429,8 @@ make_bfs_tree (int64_t *bfs_tree_out, int64_t *max_vtx_out,
 
   bm_free(&past);
   bm_free(&next);
+
+  printf("xfree_large 6\n");
   xfree_large (vlist);
 
   return err;

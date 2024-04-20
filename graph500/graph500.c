@@ -108,6 +108,7 @@ main (int argc, char **argv)
   printf("thread number is %d\n", threadnum);
   run_bfs ();
 
+  printf("xfree_large 1 %lu\n", nedge * sizeof(*IJ));
   xfree_large (IJ);
 
   // output_results (SCALE, nvtx_scale, edgefactor, A, B, C, D,
@@ -137,7 +138,8 @@ run_bfs (void)
     to wherever the BFS roots are mapped into the simulator's memory.
   */
   if (!rootname) {
-    has_adj = xmalloc_large (nvtx_scale * sizeof (*has_adj));
+    printf("xmalloc_large 4 %lu\n", nvtx_scale * sizeof(*has_adj));
+    has_adj = xmalloc_large(nvtx_scale * sizeof(*has_adj));
     OMP("omp parallel") {
       OMP("omp for")
 	for (k = 0; k < nvtx_scale; ++k)
@@ -177,7 +179,7 @@ run_bfs (void)
 	exit (EXIT_FAILURE);
       }
     }
-
+    printf("xfree_large 4\n");
     xfree_large (has_adj);
   } else {
     int fd;
@@ -198,6 +200,7 @@ run_bfs (void)
     int64_t *bfs_tree, max_bfsvtx;
 
     /* Re-allocate. Some systems may randomize the addres... */
+    printf("xmalloc_large 5 %lu\n", nvtx_scale * sizeof(*bfs_tree));
     bfs_tree = xmalloc_large (nvtx_scale * sizeof (*bfs_tree));
     assert (bfs_root[m] < nvtx_scale);
 
@@ -221,6 +224,7 @@ run_bfs (void)
       }
     }
 
+    printf("xfree_large 5\n");
     xfree_large (bfs_tree);
   }
 

@@ -104,7 +104,7 @@ void run_pointer_chase(int **table, l_int length, l_int iterations)
 int main(int argc, char *argv[])
 {
 
-    l_int length = 1*1024*1024*1024;
+    l_int length = 1 * 1024 * 1024 * 1024 + 3;
 
     if (argc == 2)
     {
@@ -120,9 +120,8 @@ int main(int argc, char *argv[])
     
     length = l;
     }
-  
 
-    l_int iterations = 1;
+    l_int iterations = 100000;
     // l_int iterations = 1000000;
 
     printf("Running pointer chase with %ld pointers for %ld iterations:\n\n", length, iterations);

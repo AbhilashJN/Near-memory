@@ -118,7 +118,7 @@ int main(int argc, char *argv[])
     }
   
 
-    l_int iterations = 1;
+    l_int iterations = 1000000;
     // l_int iterations = 1;
 
     printf("Running pointer chase with %ld pointers for %ld iterations:\n\n", length, iterations);

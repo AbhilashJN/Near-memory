@@ -100,6 +100,7 @@ verify_bfs_tree (int64_t *bfs_tree_in, int64_t max_bfsvtx,
 
   err = 0;
   nedge_traversed = 0;
+  printf("xmalloc_large 7 %lu\n", 2 * (nv) * sizeof(*seen_edge));
   seen_edge = xmalloc_large (2 * (nv) * sizeof (*seen_edge));
   level = &seen_edge[nv];
 

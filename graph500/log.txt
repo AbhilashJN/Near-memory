@@ -1,0 +1,722 @@
+xmalloc 1 4294967296
+malloc 4294967296
+thread number is 18
+xmalloc_large_ext 2 268435472
+xmalloc_large_ext
+xmalloc_large 268435472
+malloc 268435472
+xmalloc_large_ext 3 4438695848
+xmalloc_large_ext
+xmalloc_large 4438695848
+malloc 4438695848
+xmalloc_large 4 67108864
+xmalloc_large 67108864
+malloc 67108864
+xfree_large 4
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xmalloc_large 5 134217728
+xmalloc_large 134217728
+malloc 134217728
+xmalloc_large 6 134217728
+xmalloc_large 134217728
+malloc 134217728
+xfree_large 6
+xmalloc_large 7 268435456
+xmalloc_large 268435456
+malloc 268435456
+xfree_large 5
+xfree destroy 1
+xfree destroy 2
+xfree_large 1 4294967296

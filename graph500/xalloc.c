@@ -92,6 +92,7 @@ xmalloc_large (size_t sz)
   large_alloc[which].sz = sz;
   return out;
 #else
+  printf("xmalloc_large %lu\n", sz);
   return xmalloc (sz);
 #endif
 }
@@ -208,6 +209,7 @@ xmalloc_large_ext (size_t sz)
   if (fd >= 0) close (fd);
   abort ();
 #else
+  printf("xmalloc_large_ext\n");
   return xmalloc_large (sz);
 #endif
 }

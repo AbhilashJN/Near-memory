@@ -50,6 +50,7 @@ void make_graph(int log_numverts, int64_t M, uint64_t userseed1, uint64_t userse
   make_mrg_seed(userseed1, userseed2, seed);
 
   *nedges_ptr = M;
+  printf("xmalloc 1 %lu\n", M * sizeof(packed_edge));
   packed_edge* edges = (packed_edge*)xmalloc(M * sizeof(packed_edge));
   *result_ptr = edges;
 
