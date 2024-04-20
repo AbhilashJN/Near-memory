@@ -15,4 +15,4 @@ void* mallocContiguous(const size_t size, uintptr_t* const phys_addr);
 /**
  * Frees the earlier 
  */
-int freeContiguous(const uintptr_t phys_addr, void* const ptr, const size_t length);
+int freeContiguous(void *const ptr);

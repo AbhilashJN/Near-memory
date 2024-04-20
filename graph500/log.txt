@@ -1,14 +1,14 @@
-xmalloc 1 4294967296
-malloc 4294967296
+xmalloc 1 2684354560
+malloc 2684354560
 thread number is 18
 xmalloc_large_ext 2 268435472
 xmalloc_large_ext
 xmalloc_large 268435472
 malloc 268435472
-xmalloc_large_ext 3 4438695848
+xmalloc_large_ext 3 2844183576
 xmalloc_large_ext
-xmalloc_large 4438695848
-malloc 4438695848
+xmalloc_large 2844183576
+malloc 2844183576
 xmalloc_large 4 67108864
 xmalloc_large 67108864
 malloc 67108864
@@ -719,4 +719,4 @@ malloc 268435456
 xfree_large 5
 xfree destroy 1
 xfree destroy 2
-xfree_large 1 4294967296
+xfree_large 1 2684354560
