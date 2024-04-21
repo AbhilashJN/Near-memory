@@ -54,6 +54,9 @@ static long allocate(struct cma_space_request_struct* req){
         alloc->size = req->size;
         alloc->cpu_addr = cpu_addr;
         alloc->caller = current;
+        // printk("***************************\n");
+        // printk("alloc item caller %d\n", alloc->caller->pid);
+        // printk("***************************\n");
         INIT_LIST_HEAD(&alloc->list);
 
         retval = mutex_lock_interruptible(&allocationListLock);
@@ -74,7 +77,7 @@ static long allocate(struct cma_space_request_struct* req){
 static long deallocate(dma_addr_t phys_addr){
     struct Allocation* alloc;
     struct Allocation* item = NULL;
-    printk("step 1\n");
+    // printk("step 1\n");
     int retval = mutex_lock_interruptible(&allocationListLock);
     if (unlikely(retval != 0)) return retval;
     list_for_each_entry(alloc, &allocationList, list){
@@ -85,21 +88,27 @@ static long deallocate(dma_addr_t phys_addr){
     }
     if (item != NULL && item->caller == current)list_del(&item->list);
     mutex_unlock(&allocationListLock);
-    printk("step 2 itemisnull=%d  item caller %lu, current %lu\n", item != NULL, item->caller, current);
+    // printk("step 2 itemisnull=%d  item caller %lu, current %lu\n", item != NULL, item->caller, current);
 
     // TODO: Verify check
     // if (item != NULL && item->caller == current){
-    if (item != NULL)
+
+    // printk("***************************\n");
+    // printk("item caller %lu, current %d\n", item->caller->pid, current->pid);
+    // printk("item caller tgid %lu, tgid current %d\n", item->caller->tgid, current->tgid);
+    // printk("***************************\n");
+    // if (item != NULL)
+    if (item != NULL && item->caller->tgid == current->tgid)
     {
         dma_free_coherent(dma_dev, item->size, item->cpu_addr, item->dma_handle);
         kfree(item);
-        printk("step 3\n");
+        // printk("step 3\n");
 
         return 0;
     }
     else
     {
-        printk("step 4\n");
+        // printk("step 4\n");
         return -EINVAL;
     }
 }
@@ -118,7 +127,7 @@ static long cma_malloc_ioctl(struct file* fptr, const unsigned int cmd, const un
             }
             return retval;
         case CMA_MALLOC_FREE:
-            printk("IN FREE %lu\n", req.real_addr);
+            // printk("IN FREE %lu\n", req.real_addr);
             return deallocate(req.real_addr);
         default:
             return -EINVAL;

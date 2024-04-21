@@ -400,7 +400,13 @@ make_bfs_tree (int64_t *bfs_tree_out, int64_t *max_vtx_out,
   *max_vtx_out = maxvtx;
 
   printf("xmalloc_large 6 %lu\n", nv * sizeof(*vlist));
-  vlist = xmalloc_large (nv * sizeof (*vlist));
+  // SWITCH TO CONTIG MALLOC
+  /******/
+  // vlist = xmalloc_large (nv * sizeof (*vlist));
+  uintptr_t phys;
+  vlist = mallocContiguous(nv * sizeof(*vlist), &phys);
+  /******/
+
   if (!vlist) return -1;
 
   vlist[0] = srcvtx;
@@ -457,7 +463,11 @@ make_bfs_tree (int64_t *bfs_tree_out, int64_t *max_vtx_out,
   bm_free(&next);
 
   printf("xfree_large 6\n");
-  xfree_large (vlist);
+  // SWITCH TO CONTIG FREE
+  /************/
+  // xfree_large (vlist);
+  freeContiguous(vlist);
+  /************/
 
   return err;
 }

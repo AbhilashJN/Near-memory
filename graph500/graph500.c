@@ -144,7 +144,14 @@ run_bfs (void)
   */
   if (!rootname) {
     printf("xmalloc_large 4 %lu\n", nvtx_scale * sizeof(*has_adj));
-    has_adj = xmalloc_large(nvtx_scale * sizeof(*has_adj));
+    // SWITCH TO CONTIG MALLOC
+    /********/
+    // has_adj = xmalloc_large(nvtx_scale * sizeof(*has_adj));
+    uintptr_t phys;
+    has_adj = mallocContiguous(nvtx_scale * sizeof(*has_adj), &phys);
+
+    /********/
+
     OMP("omp parallel") {
       OMP("omp for")
 	for (k = 0; k < nvtx_scale; ++k)
@@ -185,8 +192,14 @@ run_bfs (void)
       }
     }
     printf("xfree_large 4\n");
-    xfree_large (has_adj);
-  } else {
+    // SWITCH TO CONTIG FREE
+    /**********/
+    // xfree_large (has_adj);
+    freeContiguous(has_adj);
+    /**********/
+  }
+  else
+  {
     int fd;
     ssize_t sz;
     if ((fd = open (rootname, O_RDONLY)) < 0) {
@@ -206,7 +219,13 @@ run_bfs (void)
 
     /* Re-allocate. Some systems may randomize the addres... */
     printf("xmalloc_large 5 %lu\n", nvtx_scale * sizeof(*bfs_tree));
-    bfs_tree = xmalloc_large (nvtx_scale * sizeof (*bfs_tree));
+    // SWITCH TO CONTIG MALLOC
+    /**********/
+    // bfs_tree = xmalloc_large (nvtx_scale * sizeof (*bfs_tree));
+    uintptr_t phys;
+    bfs_tree = mallocContiguous(nvtx_scale * sizeof(*bfs_tree), &phys);
+    /**********/
+
     assert (bfs_root[m] < nvtx_scale);
 
     if (VERBOSE) fprintf (stderr, "Running bfs %d...", m);
@@ -230,7 +249,11 @@ run_bfs (void)
     }
 
     printf("xfree_large 5\n");
-    xfree_large (bfs_tree);
+    // SWITCH TO CONTIG FREE
+    /******/
+    // xfree_large (bfs_tree);
+    freeContiguous(bfs_tree);
+    /******/
   }
 
   destroy_graph ();

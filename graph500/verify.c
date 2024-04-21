@@ -13,6 +13,7 @@
 
 #include "xalloc.h"
 #include "verify.h"
+#include "contiguousMalloc.h"
 
 static int
 compute_levels (int64_t * level,
@@ -101,7 +102,13 @@ verify_bfs_tree (int64_t *bfs_tree_in, int64_t max_bfsvtx,
   err = 0;
   nedge_traversed = 0;
   printf("xmalloc_large 7 %lu\n", 2 * (nv) * sizeof(*seen_edge));
-  seen_edge = xmalloc_large (2 * (nv) * sizeof (*seen_edge));
+  // SWITCH TO CONTIG MALLOC
+  /*************/
+  //   seen_edge = xmalloc_large (2 * (nv) * sizeof (*seen_edge));
+  uintptr_t phys;
+  seen_edge = mallocContiguous(2 * (nv) * sizeof(*seen_edge), &phys);
+  /*************/
+
   level = &seen_edge[nv];
 
   err = compute_levels (level, nv, bfs_tree, root);
@@ -174,7 +181,14 @@ verify_bfs_tree (int64_t *bfs_tree_in, int64_t max_bfsvtx,
   }
  done:
 
-  xfree_large (seen_edge);
-  if (err) return err;
-  return nedge_traversed;
+	 printf("xfree_large 7\n");
+	 // SWITCH TO CONTIG FREE
+	 /*********/
+	 //  xfree_large(seen_edge);
+	 freeContiguous(seen_edge);
+	 /*********/
+
+	 if (err)
+		 return err;
+	 return nedge_traversed;
 }

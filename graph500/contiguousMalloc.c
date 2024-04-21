@@ -20,7 +20,7 @@
 
 #define maybe_printf(fmt, ...) do { if (DEBUGPRINT) fprintf(stderr, fmt, __VA_ARGS__); } while (0)
 
-struct cma_space_request_struct cma_regions[100];
+struct cma_space_request_struct cma_regions[1024];
 int cma_region_count = 0;
 
 struct cma_space_request_struct *find_cma_region(uintptr_t ptr)
