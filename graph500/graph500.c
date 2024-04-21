@@ -30,6 +30,7 @@
 #include "generator/splittable_mrg.h"
 #include "generator/graph_generator.h"
 #include "generator/make_graph.h"
+#include "contiguousMalloc.h"
 
 static int64_t nvtx_scale;
 
@@ -109,7 +110,11 @@ main (int argc, char **argv)
   run_bfs ();
 
   printf("xfree_large 1 %lu\n", nedge * sizeof(*IJ));
-  xfree_large (IJ);
+  // SWITCH TO CONTIG FREE
+  /*******/
+  // xfree_large (IJ);
+  freeContiguous(IJ);
+  /*******/
 
   // output_results (SCALE, nvtx_scale, edgefactor, A, B, C, D,
 	// 	  generation_time, construction_time, NBFS, bfs_time, bfs_nedge);

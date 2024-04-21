@@ -14,6 +14,7 @@
 #include <limits.h>
 #include <assert.h>
 #include <math.h>
+#include "../contiguousMalloc.h"
 #ifdef __MTA__
 #include <sys/mta_task.h>
 #endif
@@ -51,7 +52,13 @@ void make_graph(int log_numverts, int64_t M, uint64_t userseed1, uint64_t userse
 
   *nedges_ptr = M;
   printf("xmalloc 1 %lu\n", M * sizeof(packed_edge));
-  packed_edge* edges = (packed_edge*)xmalloc(M * sizeof(packed_edge));
+  // SWITCH TO CONTIG MALLOC
+  /*******/
+  // packed_edge* edges = (packed_edge*)xmalloc(M * sizeof(packed_edge));
+  uintptr_t phys;
+  packed_edge *edges = mallocContiguous(M * sizeof(packed_edge), &phys);
+  /*******/
+
   *result_ptr = edges;
 
   /* In OpenMP and XMT versions, the inner loop in generate_kronecker_range is

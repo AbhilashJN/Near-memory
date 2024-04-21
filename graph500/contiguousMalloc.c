@@ -96,6 +96,8 @@ void *mallocContiguous(const size_t size, uintptr_t *const phys_addr)
     cma_regions[cma_region_count].real_addr = req.real_addr;
     cma_region_count++;
 
+    printf("allocated region of size %lu at phys addr %lu\n", req.size, req.real_addr);
+
     printf("cma regions allocated count %d\n", cma_region_count);
 
     return map_addr;
@@ -103,7 +105,6 @@ void *mallocContiguous(const size_t size, uintptr_t *const phys_addr)
 
 int freeContiguous(void *const ptr)
 {
-
     // The kernel module requires only the physical address to release the contiguous memory
     struct cma_space_request_struct *req = find_cma_region(ptr);
     if (req == NULL)
@@ -111,6 +112,7 @@ int freeContiguous(void *const ptr)
         maybe_printf("Could not find CMA region at this address %d (%s)\n", errno, strerror(errno));
         return -1;
     }
+    printf("freeing region of size %lu from phys addr %lu\n", req->size, req->real_addr);
 
     if (munmap(ptr, req->size) != 0)
     {
@@ -122,6 +124,7 @@ int freeContiguous(void *const ptr)
         maybe_printf("Open failed! Error: %d (%s)\n", errno, strerror(errno));
         return -1;
     }
+    printf("req addr %lu\n", req->real_addr);
     if (ioctl(fd, CMA_MALLOC_FREE, req) != 0)
     {
         maybe_printf("ioctl CMA_MALLOC_FREE failed: %d(%s)\n", errno, strerror(errno));

@@ -20,7 +20,7 @@ static int int64_cas(int64_t* p, int64_t oldval, int64_t newval);
 #include "../xalloc.h"
 #include "../generator/graph_generator.h"
 #include "../timer.h"
-
+#include "../contiguousMalloc.h"
 #include "bitmap.h"
 
 #define MINVECT_SIZE 2
@@ -59,7 +59,14 @@ alloc_graph (int64_t nedge)
 {
   sz = (2*nv+2) * sizeof (*xoff);
   printf("xmalloc_large_ext 2 %lu\n", sz);
-  xoff = xmalloc_large_ext (sz);
+
+  // SWITCH TO CONTIG MALLOC
+  /*******/
+  // xoff = xmalloc_large_ext (sz);
+  uintptr_t phys;
+  xoff = mallocContiguous(sz, &phys);
+  /*******/
+
   if (!xoff) return -1;
   return 0;
 }
@@ -67,10 +74,20 @@ alloc_graph (int64_t nedge)
 static void
 free_graph (void)
 {
-  printf("xfree destroy 1\n");
-  xfree_large (xadjstore);
+
   printf("xfree destroy 2\n");
-  xfree_large (xoff);
+  // SWITCH TO CONTIG FREE
+  /*******/
+  // xfree_large (xoff);
+  freeContiguous(xoff);
+  /*******/
+
+  printf("xfree destroy 1\n");
+  // SWITCH TO CONTIG FREE
+  /*******/
+  // xfree_large (xadjstore);
+  freeContiguous(xadjstore);
+  /*******/
 }
 
 #define XOFF(k) (xoff[2*(k)])
@@ -154,8 +171,17 @@ setup_deg_off (const struct packed_edge * restrict IJ, int64_t nedge)
     OMP("omp single") {
       XOFF(nv) = accum;
       printf("xmalloc_large_ext 3 %lu\n", (XOFF(nv) + MINVECT_SIZE) * sizeof(*xadjstore));
-      if (!(xadjstore = xmalloc_large_ext ((XOFF(nv) + MINVECT_SIZE) * sizeof (*xadjstore))))
-	err = -1;
+      // SWITCH TO CONTIG MALLOC
+      /*******/
+      // if (!(xadjstore = xmalloc_large_ext((XOFF(nv) + MINVECT_SIZE) * sizeof(*xadjstore))))
+      //   err = -1;
+
+      uintptr_t phys;
+      if (!(xadjstore = mallocContiguous((XOFF(nv) + MINVECT_SIZE) * sizeof(*xadjstore), &phys)))
+        err = -1;
+      printf("xadjstroe at phys %lu\n", phys);
+      /*******/
+
       if (!err) {
 	xadj = &xadjstore[MINVECT_SIZE]; /* Cheat and permit xadj[-1] to work. */
 	for (k = 0; k < XOFF(nv) + MINVECT_SIZE; ++k)
