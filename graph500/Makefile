@@ -5,6 +5,8 @@ BUILD_OPENMP = No
 BUILD_XMT = No
 include make.inc
 
+DEF_FLAGS=-D DBG_USE_CMA
+
 GRAPH500_SOURCES=graph500.c options.c rmat.c kronecker.c verify.c prng.c \
 	xalloc.c timer.c 
 
@@ -49,7 +51,7 @@ omp-csr/omp-csr-old: CFLAGS:=$(CFLAGS) $(CFLAGS_OPENMP)
 omp-csr/omp-csr-old: omp-csr/omp-csr-old.c $(GRAPH500_SOURCES) \
 	$(addprefix generator/,$(GENERATOR_SRCS))
 
-omp-csr/omp-csr: CFLAGS:=$(CFLAGS) $(CFLAGS_OPENMP)
+omp-csr/omp-csr: CFLAGS:=$(CFLAGS) $(CFLAGS_OPENMP) $(DEF_FLAGS)
 omp-csr/omp-csr: omp-csr/omp-csr.c omp-csr/bitmap.h $(GRAPH500_SOURCES) $(CONTIG_MALLOC_SOURCES)\
 	$(addprefix generator/,$(GENERATOR_SRCS))
 

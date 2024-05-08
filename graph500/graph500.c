@@ -112,8 +112,11 @@ main (int argc, char **argv)
   printf("xfree_large 1 %lu\n", nedge * sizeof(*IJ));
   // SWITCH TO CONTIG FREE
   /*******/
-  // xfree_large (IJ);
-  freeContiguous(IJ);
+  #ifdef DBG_USE_CMA
+    freeContiguous(IJ);
+  #else
+    xfree_large (IJ);
+  #endif
   /*******/
 
   // output_results (SCALE, nvtx_scale, edgefactor, A, B, C, D,
@@ -146,9 +149,13 @@ run_bfs (void)
     printf("xmalloc_large 4 %lu\n", nvtx_scale * sizeof(*has_adj));
     // SWITCH TO CONTIG MALLOC
     /********/
-    // has_adj = xmalloc_large(nvtx_scale * sizeof(*has_adj));
-    uintptr_t phys;
-    has_adj = mallocContiguous(nvtx_scale * sizeof(*has_adj), &phys);
+    #ifdef DBG_USE_CMA
+      uintptr_t phys;
+      has_adj = mallocContiguous(nvtx_scale * sizeof(*has_adj), &phys);
+    #else
+      has_adj = xmalloc_large(nvtx_scale * sizeof(*has_adj));
+    #endif
+
 
     /********/
 
@@ -194,8 +201,11 @@ run_bfs (void)
     printf("xfree_large 4\n");
     // SWITCH TO CONTIG FREE
     /**********/
-    // xfree_large (has_adj);
-    freeContiguous(has_adj);
+    #ifdef DBG_USE_CMA
+      freeContiguous(has_adj);
+    #else
+      xfree_large (has_adj);
+    #endif
     /**********/
   }
   else
@@ -221,9 +231,12 @@ run_bfs (void)
     printf("xmalloc_large 5 %lu\n", nvtx_scale * sizeof(*bfs_tree));
     // SWITCH TO CONTIG MALLOC
     /**********/
-    // bfs_tree = xmalloc_large (nvtx_scale * sizeof (*bfs_tree));
-    uintptr_t phys;
-    bfs_tree = mallocContiguous(nvtx_scale * sizeof(*bfs_tree), &phys);
+    #ifdef DBG_USE_CMA
+      uintptr_t phys;
+      bfs_tree = mallocContiguous(nvtx_scale * sizeof(*bfs_tree), &phys);
+    #else
+      bfs_tree = xmalloc_large (nvtx_scale * sizeof (*bfs_tree));
+    #endif
     /**********/
 
     assert (bfs_root[m] < nvtx_scale);
@@ -251,8 +264,11 @@ run_bfs (void)
     printf("xfree_large 5\n");
     // SWITCH TO CONTIG FREE
     /******/
-    // xfree_large (bfs_tree);
-    freeContiguous(bfs_tree);
+    #ifdef DBG_USE_CMA
+      freeContiguous(bfs_tree);
+    #else
+      xfree_large (bfs_tree);
+    #endif
     /******/
   }
 

@@ -62,9 +62,12 @@ alloc_graph (int64_t nedge)
 
   // SWITCH TO CONTIG MALLOC
   /*******/
-  // xoff = xmalloc_large_ext (sz);
-  uintptr_t phys;
-  xoff = mallocContiguous(sz, &phys);
+  #ifdef DBG_USE_CMA
+    uintptr_t phys;
+    xoff = mallocContiguous(sz, &phys);
+  #else
+    xoff = xmalloc_large_ext (sz);
+  #endif
   /*******/
 
   if (!xoff) return -1;
@@ -78,15 +81,21 @@ free_graph (void)
   printf("xfree destroy 2\n");
   // SWITCH TO CONTIG FREE
   /*******/
-  // xfree_large (xoff);
-  freeContiguous(xoff);
+  #ifdef DBG_USE_CMA
+    freeContiguous(xoff);
+  #else
+    xfree_large (xoff);
+  #endif
   /*******/
 
   printf("xfree destroy 1\n");
   // SWITCH TO CONTIG FREE
   /*******/
-  // xfree_large (xadjstore);
-  freeContiguous(xadjstore);
+  #ifdef DBG_USE_CMA
+    freeContiguous(xadjstore);
+  #else
+    xfree_large (xadjstore);
+  #endif
   /*******/
 }
 
@@ -173,13 +182,15 @@ setup_deg_off (const struct packed_edge * restrict IJ, int64_t nedge)
       printf("xmalloc_large_ext 3 %lu\n", (XOFF(nv) + MINVECT_SIZE) * sizeof(*xadjstore));
       // SWITCH TO CONTIG MALLOC
       /*******/
-      // if (!(xadjstore = xmalloc_large_ext((XOFF(nv) + MINVECT_SIZE) * sizeof(*xadjstore))))
-      //   err = -1;
-
-      uintptr_t phys;
-      if (!(xadjstore = mallocContiguous((XOFF(nv) + MINVECT_SIZE) * sizeof(*xadjstore), &phys)))
-        err = -1;
-      printf("xadjstroe at phys %lu\n", phys);
+      #ifdef DBG_USE_CMA
+        uintptr_t phys;
+        if (!(xadjstore = mallocContiguous((XOFF(nv) + MINVECT_SIZE) * sizeof(*xadjstore), &phys)))
+          err = -1;
+        printf("xadjstroe at phys %lu\n", phys);
+      #else
+        if (!(xadjstore = xmalloc_large_ext((XOFF(nv) + MINVECT_SIZE) * sizeof(*xadjstore))))
+          err = -1;
+      #endif
       /*******/
 
       if (!err) {
@@ -402,9 +413,12 @@ make_bfs_tree (int64_t *bfs_tree_out, int64_t *max_vtx_out,
   printf("xmalloc_large 6 %lu\n", nv * sizeof(*vlist));
   // SWITCH TO CONTIG MALLOC
   /******/
-  // vlist = xmalloc_large (nv * sizeof (*vlist));
-  uintptr_t phys;
-  vlist = mallocContiguous(nv * sizeof(*vlist), &phys);
+  #ifdef DBG_USE_CMA
+    uintptr_t phys;
+    vlist = mallocContiguous(nv * sizeof(*vlist), &phys);
+  #else
+    vlist = xmalloc_large (nv * sizeof (*vlist));
+  #endif
   /******/
 
   if (!vlist) return -1;
@@ -465,8 +479,11 @@ make_bfs_tree (int64_t *bfs_tree_out, int64_t *max_vtx_out,
   printf("xfree_large 6\n");
   // SWITCH TO CONTIG FREE
   /************/
-  // xfree_large (vlist);
-  freeContiguous(vlist);
+  #ifdef DBG_USE_CMA
+    freeContiguous(vlist);
+  #else
+    xfree_large (vlist);
+  #endif
   /************/
 
   return err;

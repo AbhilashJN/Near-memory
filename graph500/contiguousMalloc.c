@@ -49,7 +49,7 @@ size_t page_align_size(size_t size)
         return size;
     }
 
-    printf("rem %lu, original size %lu, aligned size %lu\n", rem, size, size - rem + PG_SIZE);
+    // printf("rem %lu, original size %lu, aligned size %lu\n", rem, size, size - rem + PG_SIZE);
 
     return size - rem + PG_SIZE;
 }
@@ -96,7 +96,7 @@ void *mallocContiguous(const size_t size, uintptr_t *const phys_addr)
     cma_regions[cma_region_count].real_addr = req.real_addr;
     cma_region_count++;
 
-    printf("allocated region of size %lu at phys addr %lu\n", req.size, req.real_addr);
+    // printf("allocated region of size %lu at phys addr %lu\n", req.size, req.real_addr);
 
     printf("cma regions allocated count %d\n", cma_region_count);
 
@@ -112,7 +112,7 @@ int freeContiguous(void *const ptr)
         maybe_printf("Could not find CMA region at this address %d (%s)\n", errno, strerror(errno));
         return -1;
     }
-    printf("freeing region of size %lu from phys addr %lu\n", req->size, req->real_addr);
+    // printf("freeing region of size %lu from phys addr %lu\n", req->size, req->real_addr);
 
     if (munmap(ptr, req->size) != 0)
     {
@@ -124,7 +124,7 @@ int freeContiguous(void *const ptr)
         maybe_printf("Open failed! Error: %d (%s)\n", errno, strerror(errno));
         return -1;
     }
-    printf("req addr %lu\n", req->real_addr);
+    // printf("req addr %lu\n", req->real_addr);
     if (ioctl(fd, CMA_MALLOC_FREE, req) != 0)
     {
         maybe_printf("ioctl CMA_MALLOC_FREE failed: %d(%s)\n", errno, strerror(errno));

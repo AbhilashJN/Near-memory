@@ -104,9 +104,13 @@ verify_bfs_tree (int64_t *bfs_tree_in, int64_t max_bfsvtx,
   printf("xmalloc_large 7 %lu\n", 2 * (nv) * sizeof(*seen_edge));
   // SWITCH TO CONTIG MALLOC
   /*************/
-  //   seen_edge = xmalloc_large (2 * (nv) * sizeof (*seen_edge));
-  uintptr_t phys;
-  seen_edge = mallocContiguous(2 * (nv) * sizeof(*seen_edge), &phys);
+  #ifdef DBG_USE_CMA
+	uintptr_t phys;
+	seen_edge = mallocContiguous(2 * (nv) * sizeof(*seen_edge), &phys);
+  #else
+    seen_edge = xmalloc_large (2 * (nv) * sizeof (*seen_edge));
+  #endif
+
   /*************/
 
   level = &seen_edge[nv];
@@ -184,9 +188,12 @@ verify_bfs_tree (int64_t *bfs_tree_in, int64_t max_bfsvtx,
 	 printf("xfree_large 7\n");
 	 // SWITCH TO CONTIG FREE
 	 /*********/
-	 //  xfree_large(seen_edge);
+    #ifdef DBG_USE_CMA
 	 freeContiguous(seen_edge);
-	 /*********/
+	#else
+	  xfree_large(seen_edge);
+	#endif
+	/*********/
 
 	 if (err)
 		 return err;
