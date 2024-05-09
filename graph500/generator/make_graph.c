@@ -51,7 +51,7 @@ void make_graph(int log_numverts, int64_t M, uint64_t userseed1, uint64_t userse
   make_mrg_seed(userseed1, userseed2, seed);
 
   *nedges_ptr = M;
-  printf("xmalloc 1 %lu\n", M * sizeof(packed_edge));
+  DEBUG_PRINT("xmalloc 1 %lu\n", M * sizeof(packed_edge));
   // SWITCH TO CONTIG MALLOC
   /*******/
   #ifdef DBG_USE_CMA

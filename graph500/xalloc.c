@@ -13,6 +13,7 @@
 #include <fcntl.h>
 #include <sys/types.h>
 #include <sys/mman.h>
+#include "contiguousMalloc.h"
 
 #if defined(HAVE_LIBNUMA)
 #include <numa.h>
@@ -92,7 +93,7 @@ xmalloc_large (size_t sz)
   large_alloc[which].sz = sz;
   return out;
 #else
-  printf("xmalloc_large %lu\n", sz);
+  DEBUG_PRINT("xmalloc_large %lu\n", sz);
   return xmalloc (sz);
 #endif
 }
@@ -209,7 +210,7 @@ xmalloc_large_ext (size_t sz)
   if (fd >= 0) close (fd);
   abort ();
 #else
-  printf("xmalloc_large_ext\n");
+  DEBUG_PRINT("xmalloc_large_ext\n");
   return xmalloc_large (sz);
 #endif
 }

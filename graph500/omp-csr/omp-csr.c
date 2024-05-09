@@ -58,16 +58,16 @@ static int
 alloc_graph (int64_t nedge)
 {
   sz = (2*nv+2) * sizeof (*xoff);
-  printf("xmalloc_large_ext 2 %lu\n", sz);
+  DEBUG_PRINT("xmalloc_large_ext 2 %lu\n", sz);
 
   // SWITCH TO CONTIG MALLOC
   /*******/
-  #ifdef DBG_USE_CMA
-    uintptr_t phys;
-    xoff = mallocContiguous(sz, &phys);
-  #else
-    xoff = xmalloc_large_ext (sz);
-  #endif
+#ifdef DBG_USE_CMA
+  uintptr_t phys;
+  xoff = mallocContiguous(sz, &phys);
+#else
+  xoff = xmalloc_large_ext(sz);
+#endif
   /*******/
 
   if (!xoff) return -1;
@@ -78,119 +78,127 @@ static void
 free_graph (void)
 {
 
-  printf("xfree destroy 2\n");
+  DEBUG_PRINT("xfree destroy 2\n");
   // SWITCH TO CONTIG FREE
   /*******/
-  #ifdef DBG_USE_CMA
-    freeContiguous(xoff);
-  #else
-    xfree_large (xoff);
-  #endif
+#ifdef DBG_USE_CMA
+  freeContiguous(xoff);
+#else
+  xfree_large(xoff);
+#endif
   /*******/
 
-  printf("xfree destroy 1\n");
-  // SWITCH TO CONTIG FREE
-  /*******/
-  #ifdef DBG_USE_CMA
-    freeContiguous(xadjstore);
-  #else
-    xfree_large (xadjstore);
-  #endif
+  DEBUG_PRINT("xfree destroy 3\n");
+// SWITCH TO CONTIG FREE
+/*******/
+#ifdef DBG_USE_CMA
+  freeContiguous(xadjstore);
+#else
+  xfree_large(xadjstore);
+#endif
   /*******/
 }
 
-#define XOFF(k) (xoff[2*(k)])
-#define XENDOFF(k) (xoff[1+2*(k)])
+#define XOFF(k) (xoff[2 * (k)])
+#define XENDOFF(k) (xoff[1 + 2 * (k)])
 
 static int64_t
-prefix_sum (int64_t *buf)
+prefix_sum(int64_t *buf)
 {
   int nt, tid;
   int64_t slice_begin, slice_end, t1, t2, k;
 
-  nt = omp_get_num_threads ();
-  tid = omp_get_thread_num ();
+  nt = omp_get_num_threads();
+  tid = omp_get_thread_num();
 
   t1 = nv / nt;
   t2 = nv % nt;
-  slice_begin = t1 * tid + (tid < t2? tid : t2);
-  slice_end = t1 * (tid+1) + ((tid+1) < t2? (tid+1) : t2);
+  slice_begin = t1 * tid + (tid < t2 ? tid : t2);
+  slice_end = t1 * (tid + 1) + ((tid + 1) < t2 ? (tid + 1) : t2);
 
   buf[tid] = 0;
   for (k = slice_begin; k < slice_end; ++k)
     buf[tid] += XOFF(k);
   OMP("omp barrier");
   OMP("omp single")
-    for (k = 1; k < nt; ++k)
-      buf[k] += buf[k-1];
+  for (k = 1; k < nt; ++k)
+    buf[k] += buf[k - 1];
   if (tid)
-    t1 = buf[tid-1];
+    t1 = buf[tid - 1];
   else
     t1 = 0;
-  for (k = slice_begin; k < slice_end; ++k) {
+  for (k = slice_begin; k < slice_end; ++k)
+  {
     int64_t tmp = XOFF(k);
     XOFF(k) = t1;
     t1 += tmp;
   }
   OMP("omp flush (xoff)");
   OMP("omp barrier");
-  return buf[nt-1];
+  return buf[nt - 1];
 }
 
 static int
-setup_deg_off (const struct packed_edge * restrict IJ, int64_t nedge)
+setup_deg_off(const struct packed_edge *restrict IJ, int64_t nedge)
 {
   int err = 0;
   int64_t *buf = NULL;
   xadj = NULL;
-  OMP("omp parallel") {
+  OMP("omp parallel")
+  {
     int64_t k, accum;
     OMP("omp for")
-      for (k = 0; k < 2*nv+2; ++k)
-	xoff[k] = 0;
+    for (k = 0; k < 2 * nv + 2; ++k)
+      xoff[k] = 0;
     OMP("omp for")
-      for (k = 0; k < nedge; ++k) {
-	int64_t i = get_v0_from_edge(&IJ[k]);
-	int64_t j = get_v1_from_edge(&IJ[k]);
-	if (i != j) { /* Skip self-edges. */
-	  if (i >= 0)
-	    OMP("omp atomic")
-	      ++XOFF(i);
-	  if (j >= 0)
-	    OMP("omp atomic")
-	      ++XOFF(j);
-	}
+    for (k = 0; k < nedge; ++k)
+    {
+      int64_t i = get_v0_from_edge(&IJ[k]);
+      int64_t j = get_v1_from_edge(&IJ[k]);
+      if (i != j)
+      { /* Skip self-edges. */
+        if (i >= 0)
+          OMP("omp atomic")
+        ++XOFF(i);
+        if (j >= 0)
+          OMP("omp atomic")
+        ++XOFF(j);
       }
-    OMP("omp single") {
-      buf = alloca (omp_get_num_threads () * sizeof (*buf));
-      if (!buf) {
-	perror ("alloca for prefix-sum hosed");
-	abort ();
+    }
+    OMP("omp single")
+    {
+      buf = alloca(omp_get_num_threads() * sizeof(*buf));
+      if (!buf)
+      {
+        perror("alloca for prefix-sum hosed");
+        abort();
       }
     }
     OMP("omp for")
-      for (k = 0; k < nv; ++k)
-	if (XOFF(k) < MINVECT_SIZE) XOFF(k) = MINVECT_SIZE;
+    for (k = 0; k < nv; ++k)
+      if (XOFF(k) < MINVECT_SIZE)
+        XOFF(k) = MINVECT_SIZE;
 
-    accum = prefix_sum (buf);
+    accum = prefix_sum(buf);
 
     OMP("omp for")
-      for (k = 0; k < nv; ++k)
-	XENDOFF(k) = XOFF(k);
-    OMP("omp single") {
+    for (k = 0; k < nv; ++k)
+      XENDOFF(k) = XOFF(k);
+    OMP("omp single")
+    {
       XOFF(nv) = accum;
-      printf("xmalloc_large_ext 3 %lu\n", (XOFF(nv) + MINVECT_SIZE) * sizeof(*xadjstore));
-      // SWITCH TO CONTIG MALLOC
-      /*******/
-      #ifdef DBG_USE_CMA
-        uintptr_t phys;
-        if (!(xadjstore = mallocContiguous((XOFF(nv) + MINVECT_SIZE) * sizeof(*xadjstore), &phys)))
-          err = -1;
-        printf("xadjstroe at phys %lu\n", phys);
-      #else
-        if (!(xadjstore = xmalloc_large_ext((XOFF(nv) + MINVECT_SIZE) * sizeof(*xadjstore))))
-          err = -1;
-      #endif
+      DEBUG_PRINT("xmalloc_large_ext 3 %lu\n", (XOFF(nv) + MINVECT_SIZE) * sizeof(*xadjstore));
+// SWITCH TO CONTIG MALLOC
+/*******/
+#ifdef DBG_USE_CMA
+      uintptr_t phys;
+      if (!(xadjstore = mallocContiguous((XOFF(nv) + MINVECT_SIZE) * sizeof(*xadjstore), &phys)))
+        err = -1;
+      DEBUG_PRINT("xadjstroe at phys %lu\n", phys);
+#else
+      if (!(xadjstore = xmalloc_large_ext((XOFF(nv) + MINVECT_SIZE) * sizeof(*xadjstore))))
+        err = -1;
+#endif
       /*******/
 
       if (!err) {
@@ -410,15 +418,15 @@ make_bfs_tree (int64_t *bfs_tree_out, int64_t *max_vtx_out,
 
   *max_vtx_out = maxvtx;
 
-  printf("xmalloc_large 6 %lu\n", nv * sizeof(*vlist));
+  DEBUG_PRINT("xmalloc_large 6 %lu\n", nv * sizeof(*vlist));
   // SWITCH TO CONTIG MALLOC
   /******/
-  #ifdef DBG_USE_CMA
-    uintptr_t phys;
-    vlist = mallocContiguous(nv * sizeof(*vlist), &phys);
-  #else
-    vlist = xmalloc_large (nv * sizeof (*vlist));
-  #endif
+#ifdef DBG_USE_CMA
+  uintptr_t phys;
+  vlist = mallocContiguous(nv * sizeof(*vlist), &phys);
+#else
+  vlist = xmalloc_large(nv * sizeof(*vlist));
+#endif
   /******/
 
   if (!vlist) return -1;
@@ -476,14 +484,14 @@ make_bfs_tree (int64_t *bfs_tree_out, int64_t *max_vtx_out,
   bm_free(&past);
   bm_free(&next);
 
-  printf("xfree_large 6\n");
+  DEBUG_PRINT("xfree_large 6\n");
   // SWITCH TO CONTIG FREE
   /************/
-  #ifdef DBG_USE_CMA
-    freeContiguous(vlist);
-  #else
-    xfree_large (vlist);
-  #endif
+#ifdef DBG_USE_CMA
+  freeContiguous(vlist);
+#else
+  xfree_large(vlist);
+#endif
   /************/
 
   return err;

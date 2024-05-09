@@ -5,7 +5,7 @@ BUILD_OPENMP = No
 BUILD_XMT = No
 include make.inc
 
-DEF_FLAGS=-D DBG_USE_CMA
+DEF_FLAGS=-DDBG_USE_CMA -DDBG_PRINT
 
 GRAPH500_SOURCES=graph500.c options.c rmat.c kronecker.c verify.c prng.c \
 	xalloc.c timer.c 

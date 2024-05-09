@@ -98,7 +98,7 @@ void *mallocContiguous(const size_t size, uintptr_t *const phys_addr)
 
     // printf("allocated region of size %lu at phys addr %lu\n", req.size, req.real_addr);
 
-    printf("cma regions allocated count %d\n", cma_region_count);
+    DEBUG_PRINT("cma regions allocated count %d\n", cma_region_count);
 
     return map_addr;
 }
@@ -130,6 +130,8 @@ int freeContiguous(void *const ptr)
         maybe_printf("ioctl CMA_MALLOC_FREE failed: %d(%s)\n", errno, strerror(errno));
         return -1;
     }
+
+    DEBUG_PRINT("freed cma region\n");
 
     close(fd);
     return 0;

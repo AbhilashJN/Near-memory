@@ -16,3 +16,11 @@ void* mallocContiguous(const size_t size, uintptr_t* const phys_addr);
  * Frees the earlier 
  */
 int freeContiguous(void *const ptr);
+
+
+#ifdef DBG_PRINT
+#define DEBUG_PRINT(...) printf(__VA_ARGS__)
+#else
+#define DEBUG_PRINT(...)
+#endif
+

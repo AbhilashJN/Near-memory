@@ -101,43 +101,50 @@ verify_bfs_tree (int64_t *bfs_tree_in, int64_t max_bfsvtx,
 
   err = 0;
   nedge_traversed = 0;
-  printf("xmalloc_large 7 %lu\n", 2 * (nv) * sizeof(*seen_edge));
+  DEBUG_PRINT("xmalloc_large 7 %lu\n", 2 * (nv) * sizeof(*seen_edge));
   // SWITCH TO CONTIG MALLOC
   /*************/
-  #ifdef DBG_USE_CMA
-	uintptr_t phys;
-	seen_edge = mallocContiguous(2 * (nv) * sizeof(*seen_edge), &phys);
-  #else
-    seen_edge = xmalloc_large (2 * (nv) * sizeof (*seen_edge));
-  #endif
+#ifdef DBG_USE_CMA
+  uintptr_t phys;
+  seen_edge = mallocContiguous(2 * (nv) * sizeof(*seen_edge), &phys);
+#else
+  seen_edge = xmalloc_large(2 * (nv) * sizeof(*seen_edge));
+#endif
 
-  /*************/
+	/*************/
 
-  level = &seen_edge[nv];
+	level = &seen_edge[nv];
 
-  err = compute_levels (level, nv, bfs_tree, root);
+	err = compute_levels(level, nv, bfs_tree, root);
 
-  if (err) goto done;
+	if (err)
+		goto done;
 
-  OMP("omp parallel shared(err)") {
-    int64_t k;
-    int terr = 0;
-    OMP("omp for")
-      for (k = 0; k < nv; ++k)
-	seen_edge[k] = 0;
+	OMP("omp parallel shared(err)")
+	{
+		int64_t k;
+		int terr = 0;
+		OMP("omp for")
+		for (k = 0; k < nv; ++k)
+			seen_edge[k] = 0;
 
-    OMP("omp for reduction(+:nedge_traversed)")
-    MTA("mta assert parallel") MTA("mta use 100 streams")
-      for (k = 0; k < nedge; ++k) {
-	const int64_t i = get_v0_from_edge (&IJ[k]);
-	const int64_t j = get_v1_from_edge (&IJ[k]);
-	int64_t lvldiff;
-	terr = err;
+		OMP("omp for reduction(+:nedge_traversed)")
+		MTA("mta assert parallel")
+		MTA("mta use 100 streams") for (k = 0; k < nedge; ++k)
+		{
+			const int64_t i = get_v0_from_edge(&IJ[k]);
+			const int64_t j = get_v1_from_edge(&IJ[k]);
+			int64_t lvldiff;
+			terr = err;
 
-	if (i < 0 || j < 0) continue;
-	if (i > max_bfsvtx && j <= max_bfsvtx) terr = -10;
-	if (j > max_bfsvtx && i <= max_bfsvtx) terr = -11;
-	if (terr) { err = terr; OMP("omp flush(err)"); }
+			if (i < 0 || j < 0)
+				continue;
+			if (i > max_bfsvtx && j <= max_bfsvtx)
+				terr = -10;
+			if (j > max_bfsvtx && i <= max_bfsvtx)
+				terr = -11;
+			if (terr)
+			{ err = terr; OMP("omp flush(err)"); }
 	if (terr || i > max_bfsvtx /* both i & j are on the same side of max_bfsvtx */)
 	  continue;
 
@@ -185,7 +192,7 @@ verify_bfs_tree (int64_t *bfs_tree_in, int64_t max_bfsvtx,
   }
  done:
 
-	 printf("xfree_large 7\n");
+	 DEBUG_PRINT("xfree_large 7\n");
 	 // SWITCH TO CONTIG FREE
 	 /*********/
     #ifdef DBG_USE_CMA

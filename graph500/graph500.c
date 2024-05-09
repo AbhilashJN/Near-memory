@@ -109,7 +109,7 @@ main (int argc, char **argv)
   printf("thread number is %d\n", threadnum);
   run_bfs ();
 
-  printf("xfree_large 1 %lu\n", nedge * sizeof(*IJ));
+  DEBUG_PRINT("xfree_large 1 %lu\n", nedge * sizeof(*IJ));
   // SWITCH TO CONTIG FREE
   /*******/
   #ifdef DBG_USE_CMA
@@ -146,97 +146,111 @@ run_bfs (void)
     to wherever the BFS roots are mapped into the simulator's memory.
   */
   if (!rootname) {
-    printf("xmalloc_large 4 %lu\n", nvtx_scale * sizeof(*has_adj));
+    DEBUG_PRINT("xmalloc_large 4 %lu\n", nvtx_scale * sizeof(*has_adj));
     // SWITCH TO CONTIG MALLOC
     /********/
-    #ifdef DBG_USE_CMA
-      uintptr_t phys;
-      has_adj = mallocContiguous(nvtx_scale * sizeof(*has_adj), &phys);
-    #else
-      has_adj = xmalloc_large(nvtx_scale * sizeof(*has_adj));
-    #endif
-
+#ifdef DBG_USE_CMA
+    uintptr_t phys;
+    has_adj = mallocContiguous(nvtx_scale * sizeof(*has_adj), &phys);
+#else
+    has_adj = xmalloc_large(nvtx_scale * sizeof(*has_adj));
+#endif
 
     /********/
 
-    OMP("omp parallel") {
+    OMP("omp parallel")
+    {
       OMP("omp for")
-	for (k = 0; k < nvtx_scale; ++k)
-	  has_adj[k] = 0;
-      MTA("mta assert nodep") OMP("omp for")
-	for (k = 0; k < nedge; ++k) {
-	  const int64_t i = get_v0_from_edge(&IJ[k]);
-	  const int64_t j = get_v1_from_edge(&IJ[k]);
-	  if (i != j)
-	    has_adj[i] = has_adj[j] = 1;
-	}
+      for (k = 0; k < nvtx_scale; ++k)
+        has_adj[k] = 0;
+      MTA("mta assert nodep")
+      OMP("omp for") for (k = 0; k < nedge; ++k)
+      {
+        const int64_t i = get_v0_from_edge(&IJ[k]);
+        const int64_t j = get_v1_from_edge(&IJ[k]);
+        if (i != j)
+          has_adj[i] = has_adj[j] = 1;
+      }
       OMP("omp for reduction(+:nvtx_connected)")
-	for (k = 0; k < nvtx_scale; ++k)
-	  if (has_adj[k]) ++nvtx_connected;
+      for (k = 0; k < nvtx_scale; ++k)
+        if (has_adj[k])
+          ++nvtx_connected;
     }
 
     /* Sample from {0, ..., nvtx_scale-1} without replacement, but
        only from vertices with degree > 0. */
     m = 0;
-    for (k = 0; k < nvtx_scale && m < NBFS; ++k) {
-      unsigned long challenge = (unsigned long)(mrg_get_double_orig(prng_state) * (double)(nvtx_scale-1));
+    for (k = 0; k < nvtx_scale && m < NBFS; ++k)
+    {
+      unsigned long challenge = (unsigned long)(mrg_get_double_orig(prng_state) * (double)(nvtx_scale - 1));
 
-      if (has_adj[challenge]) {
-        size_t i=0;
-        for (; i<m; i++) if (bfs_root[i] == challenge) break; // check for duplicates
-        if (i == m) bfs_root[m++] = challenge; // if not duplicate, add to list
+      if (has_adj[challenge])
+      {
+        size_t i = 0;
+        for (; i < m; i++)
+          if (bfs_root[i] == challenge)
+            break; // check for duplicates
+        if (i == m)
+          bfs_root[m++] = challenge; // if not duplicate, add to list
       }
     }
-	  
-    if (t >= nvtx_connected && m < NBFS) {
-      if (m > 0) {
-	fprintf (stderr, "Cannot find %d sample roots of non-self degree > 0, using %d.\n",
-		 NBFS, m);
-	NBFS = m;
-      } else {
-	fprintf (stderr, "Cannot find any sample roots of non-self degree > 0.\n");
-	exit (EXIT_FAILURE);
+
+    if (t >= nvtx_connected && m < NBFS)
+    {
+      if (m > 0)
+      {
+        fprintf(stderr, "Cannot find %d sample roots of non-self degree > 0, using %d.\n",
+                NBFS, m);
+        NBFS = m;
+      }
+      else
+      {
+        fprintf(stderr, "Cannot find any sample roots of non-self degree > 0.\n");
+        exit(EXIT_FAILURE);
       }
     }
-    printf("xfree_large 4\n");
-    // SWITCH TO CONTIG FREE
-    /**********/
-    #ifdef DBG_USE_CMA
-      freeContiguous(has_adj);
-    #else
-      xfree_large (has_adj);
-    #endif
+    DEBUG_PRINT("xfree_large 4\n");
+// SWITCH TO CONTIG FREE
+/**********/
+#ifdef DBG_USE_CMA
+    freeContiguous(has_adj);
+#else
+    xfree_large(has_adj);
+#endif
     /**********/
   }
   else
   {
     int fd;
     ssize_t sz;
-    if ((fd = open (rootname, O_RDONLY)) < 0) {
-      perror ("Cannot open input BFS root file");
-      exit (EXIT_FAILURE);
+    if ((fd = open(rootname, O_RDONLY)) < 0)
+    {
+      perror("Cannot open input BFS root file");
+      exit(EXIT_FAILURE);
     }
-    sz = NBFS * sizeof (*bfs_root);
-    if (sz != read (fd, bfs_root, sz)) {
-      perror ("Error reading input BFS root file");
-      exit (EXIT_FAILURE);
+    sz = NBFS * sizeof(*bfs_root);
+    if (sz != read(fd, bfs_root, sz))
+    {
+      perror("Error reading input BFS root file");
+      exit(EXIT_FAILURE);
     }
-    close (fd);
+    close(fd);
   }
 
-  for (m = 0; m < NBFS; ++m) {
+  for (m = 0; m < NBFS; ++m)
+  {
     int64_t *bfs_tree, max_bfsvtx;
 
     /* Re-allocate. Some systems may randomize the addres... */
-    printf("xmalloc_large 5 %lu\n", nvtx_scale * sizeof(*bfs_tree));
-    // SWITCH TO CONTIG MALLOC
-    /**********/
-    #ifdef DBG_USE_CMA
-      uintptr_t phys;
-      bfs_tree = mallocContiguous(nvtx_scale * sizeof(*bfs_tree), &phys);
-    #else
-      bfs_tree = xmalloc_large (nvtx_scale * sizeof (*bfs_tree));
-    #endif
+    DEBUG_PRINT("xmalloc_large 5 %lu\n", nvtx_scale * sizeof(*bfs_tree));
+// SWITCH TO CONTIG MALLOC
+/**********/
+#ifdef DBG_USE_CMA
+    uintptr_t phys;
+    bfs_tree = mallocContiguous(nvtx_scale * sizeof(*bfs_tree), &phys);
+#else
+    bfs_tree = xmalloc_large(nvtx_scale * sizeof(*bfs_tree));
+#endif
     /**********/
 
     assert (bfs_root[m] < nvtx_scale);
@@ -261,7 +275,7 @@ run_bfs (void)
       }
     }
 
-    printf("xfree_large 5\n");
+    DEBUG_PRINT("xfree_large 5\n");
     // SWITCH TO CONTIG FREE
     /******/
     #ifdef DBG_USE_CMA

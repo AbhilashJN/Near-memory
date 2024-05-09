@@ -27,6 +27,7 @@
 #include <omp.h>
 #endif
 #include "utils.h"
+#include "../contiguousMalloc.h"
 
 #if defined(_OPENMP)
 #define OMP(x_) _Pragma(x_)
@@ -111,7 +112,7 @@ xfree (void * p, size_t sz)
 void *
 xmalloc (size_t sz)
 {
-  printf("malloc %lu\n", sz);
+  DEBUG_PRINT("malloc %lu\n", sz);
   void * out;
   out = malloc (sz);
   if (!out) {

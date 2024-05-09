@@ -86,7 +86,11 @@ static long deallocate(dma_addr_t phys_addr){
             break;
         }
     }
-    if (item != NULL && item->caller == current)list_del(&item->list);
+
+    // TODO: Verify check
+    // if (item != NULL && item->caller == current)list_del(&item->list);
+    if (item != NULL && item->caller->tgid == current->tgid)
+        list_del(&item->list);
     mutex_unlock(&allocationListLock);
     // printk("step 2 itemisnull=%d  item caller %lu, current %lu\n", item != NULL, item->caller, current);
 
@@ -100,6 +104,13 @@ static long deallocate(dma_addr_t phys_addr){
     // if (item != NULL)
     if (item != NULL && item->caller->tgid == current->tgid)
     {
+        if (item->caller->pid != current->pid)
+        {
+            printk("***************************\n");
+            printk("item caller pid %lu, current pid %d\n", item->caller->pid, current->pid);
+            printk("item caller tgid %lu, tgid current %d\n", item->caller->tgid, current->tgid);
+            printk("***************************\n");
+        }
         dma_free_coherent(dma_dev, item->size, item->cpu_addr, item->dma_handle);
         kfree(item);
         // printk("step 3\n");
