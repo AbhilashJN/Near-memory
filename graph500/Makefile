@@ -5,7 +5,13 @@ BUILD_OPENMP = No
 BUILD_XMT = No
 include make.inc
 
+ifeq ($(USE_CMA), TRUE)
+DEF_FLAGS=-DDBG_USE_CMA -DNDBG_PRINT
+else ifeq ($(USE_CMA_PRINT), TRUE)
 DEF_FLAGS=-DDBG_USE_CMA -DDBG_PRINT
+else
+DEF_FLAGS=-DNDBG_USE_CMA -DNDBG_PRINT
+endif
 
 GRAPH500_SOURCES=graph500.c options.c rmat.c kronecker.c verify.c prng.c \
 	xalloc.c timer.c 
