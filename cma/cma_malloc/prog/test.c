@@ -37,7 +37,8 @@ int main(){
 
     syscall(__NR_use_my_extents, 0);
     // sleep(60);
-    if (freeContiguous(phys_addr, userspace, reqSize) != 0){
+    if (freeContiguous(userspace) != 0)
+    {
         printf("Failed to free memory!\n");
         exit(EXIT_FAILURE);
     }

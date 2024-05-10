@@ -57,6 +57,9 @@ static void output_results (const int64_t SCALE, int64_t nvtx_scale,
 int
 main (int argc, char **argv)
 {
+  // Init CMA lib
+  initCMARegionsList();
+
   int64_t desired_nedge;
   if (sizeof (int64_t) < 8) {
     fprintf (stderr, "No 64-bit support.\n");
@@ -119,10 +122,14 @@ main (int argc, char **argv)
   #endif
   /*******/
 
-  // output_results (SCALE, nvtx_scale, edgefactor, A, B, C, D,
-	// 	  generation_time, construction_time, NBFS, bfs_time, bfs_nedge);
+#ifdef DBG_USE_CMA
+    freeAllCMAs();
+#endif
 
-  return EXIT_SUCCESS;
+    // output_results (SCALE, nvtx_scale, edgefactor, A, B, C, D,
+    // 	  generation_time, construction_time, NBFS, bfs_time, bfs_nedge);
+
+    return EXIT_SUCCESS;
 }
 
 void
@@ -247,7 +254,7 @@ run_bfs (void)
 /**********/
 #ifdef DBG_USE_CMA
     uintptr_t phys;
-    bfs_tree = mallocContiguous(nvtx_scale * sizeof(*bfs_tree), &phys);
+    bfs_tree = reuseMallocContiguous(nvtx_scale * sizeof(*bfs_tree), &phys);
 #else
     bfs_tree = xmalloc_large(nvtx_scale * sizeof(*bfs_tree));
 #endif
@@ -279,10 +286,10 @@ run_bfs (void)
     // SWITCH TO CONTIG FREE
     /******/
     #ifdef DBG_USE_CMA
-      freeContiguous(bfs_tree);
-    #else
-      xfree_large (bfs_tree);
-    #endif
+    reuseFreeContiguous(bfs_tree);
+#else
+    xfree_large(bfs_tree);
+#endif
     /******/
   }
 

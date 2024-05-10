@@ -116,27 +116,32 @@ int main(int argc, char *argv[])
     
     length = l;
     }
-  
 
-    l_int iterations = 1000000;
+    l_int iterations = 1000000000;
     // l_int iterations = 1;
 
     printf("Running pointer chase with %ld pointers for %ld iterations:\n\n", length, iterations);
 
     l_int *indices = create_shuffled_indices(length);
-    struct timeval tv1, tv2;
+    struct timeval tv1, tv2, tv3, tv4;
+    printf("Created shuffled indices. Starting table creation\n");
 
     gettimeofday(&tv1, NULL);
 
-    int **table = create_pointer_table(length,indices);
-    run_pointer_chase(table, length, iterations);
-
+    int **table = create_pointer_table(length, indices);
     gettimeofday(&tv2, NULL);
 
     float time_ns = get_time_diff(tv1, tv2);
     float time_ms = time_ns / 1000000;
-    printf("Total time for table malloc and pointer chasing: %.2f ms\n",time_ms);
+    printf("Total time for table init: %.2f ms\n", time_ms);
 
+    gettimeofday(&tv3, NULL);
+    run_pointer_chase(table, length, iterations);
+    gettimeofday(&tv4, NULL);
+
+    time_ns = get_time_diff(tv3, tv4);
+    time_ms = time_ns / 1000.0;
+    printf("Total time for pointer chasing: %.2f us\n", time_ms);
 
     return 0;
 }

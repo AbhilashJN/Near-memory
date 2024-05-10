@@ -423,7 +423,7 @@ make_bfs_tree (int64_t *bfs_tree_out, int64_t *max_vtx_out,
   /******/
 #ifdef DBG_USE_CMA
   uintptr_t phys;
-  vlist = mallocContiguous(nv * sizeof(*vlist), &phys);
+  vlist = reuseMallocContiguous(nv * sizeof(*vlist), &phys);
 #else
   vlist = xmalloc_large(nv * sizeof(*vlist));
 #endif
@@ -488,7 +488,7 @@ make_bfs_tree (int64_t *bfs_tree_out, int64_t *max_vtx_out,
   // SWITCH TO CONTIG FREE
   /************/
 #ifdef DBG_USE_CMA
-  freeContiguous(vlist);
+  reuseFreeContiguous(vlist);
 #else
   xfree_large(vlist);
 #endif
