@@ -54,11 +54,22 @@ static void output_results (const int64_t SCALE, int64_t nvtx_scale,
 			    const int NBFS,
 			    const double *bfs_time, const int64_t *bfs_nedge);
 
-int
+int cma_fd=-1;
+
+void open_cma_device(){
+    cma_fd = open(CMA_MALLOC_DEVICE_COMPLETE_FILENAME, O_RDWR);
+    printf("cma fd value %d\n",cma_fd);
+}
+
+void close_cma_device(){
+    close(cma_fd);
+}
+
+
 main (int argc, char **argv)
 {
   // Init CMA lib
-  initCMARegionsList();
+  open_cma_device();
 
   int64_t desired_nedge;
   if (sizeof (int64_t) < 8) {
@@ -123,7 +134,8 @@ main (int argc, char **argv)
   /*******/
 
 #ifdef DBG_USE_CMA
-    freeAllCMAs();
+    close_cma_device();
+
 #endif
 
     // output_results (SCALE, nvtx_scale, edgefactor, A, B, C, D,
@@ -254,7 +266,7 @@ run_bfs (void)
 /**********/
 #ifdef DBG_USE_CMA
     uintptr_t phys;
-    bfs_tree = reuseMallocContiguous(nvtx_scale * sizeof(*bfs_tree), &phys);
+    bfs_tree = reuseMallocContiguous(nvtx_scale * sizeof(*bfs_tree), &phys, 5);
 #else
     bfs_tree = xmalloc_large(nvtx_scale * sizeof(*bfs_tree));
 #endif

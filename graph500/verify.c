@@ -106,7 +106,7 @@ verify_bfs_tree (int64_t *bfs_tree_in, int64_t max_bfsvtx,
   /*************/
 #ifdef DBG_USE_CMA
   uintptr_t phys;
-  seen_edge = reuseMallocContiguous(2 * (nv) * sizeof(*seen_edge), &phys);
+  seen_edge = reuseMallocContiguous(2 * (nv) * sizeof(*seen_edge), &phys, 7);
 #else
   seen_edge = xmalloc_large(2 * (nv) * sizeof(*seen_edge));
 #endif

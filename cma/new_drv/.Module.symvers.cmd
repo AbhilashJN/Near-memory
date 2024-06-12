@@ -1,0 +1,1 @@
+cmd_/users/ajn125/expr/Near-memory/cma/new_drv/Module.symvers := sed 's/ko$$/o/' /users/ajn125/expr/Near-memory/cma/new_drv/modules.order | scripts/mod/modpost -m -a   -o /users/ajn125/expr/Near-memory/cma/new_drv/Module.symvers -e -i Module.symvers   -T -

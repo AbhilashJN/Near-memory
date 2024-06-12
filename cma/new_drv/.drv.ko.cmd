@@ -1,0 +1,1 @@
+cmd_/users/ajn125/expr/Near-memory/cma/new_drv/drv.ko := ld -r -m elf_x86_64 -z noexecstack --build-id=sha1  -T scripts/module.lds -o /users/ajn125/expr/Near-memory/cma/new_drv/drv.ko /users/ajn125/expr/Near-memory/cma/new_drv/drv.o /users/ajn125/expr/Near-memory/cma/new_drv/drv.mod.o;  true

@@ -84,6 +84,7 @@ void run_pointer_chase(int **table, l_int length, l_int iterations)
     for (l_int i = 0; i < iterations; i++)
     {
         p = (int **)*p;
+        p = (int **)*p;
     }
 
     gettimeofday(&tv2, NULL);

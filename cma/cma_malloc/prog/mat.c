@@ -5,7 +5,7 @@
 #include <pthread.h>
 #include "contiguousMalloc.h"
 
-#define MAT_SIZE 32768
+#define MAT_SIZE 3072
 #define NUM_THREADS 16
 #define MAX_RAND_INT 100
 
@@ -26,7 +26,7 @@ void *gen_row_result(void *tn)
         }
         // printf("thread %d done with row %d\n", threadnum, row);
     }
-    printf("thread %d exiting\n", threadnum);
+    // printf("thread %d exiting\n", threadnum);
     pthread_exit(tn);
 }
 
@@ -55,11 +55,25 @@ void print_matrix_1D(int *mat, int size)
     }
 }
 
+void matrix_mult(int* matA, int* matB, int* matC, int matSize){
+    for(int i=0;i<matSize;i++){
+        for(int j=0;j<matSize;j++){
+            int sum=0;
+            for(int k=0;k<matSize;k++){
+                sum += matA[i*matSize+k] * matB[k*matSize+j];
+            }
+        }
+    }
+}
+
 int main()
 {
     uintptr_t phys1;
     uintptr_t phys2;
     uintptr_t phys3;
+    open_cma_device();
+    printf("int size:%d, %d\n",sizeof(int),MAT_SIZE);
+
     matA = mallocContiguous(sizeof(int) * MAT_SIZE * MAT_SIZE, &phys1);
     matB = mallocContiguous(sizeof(int) * MAT_SIZE * MAT_SIZE, &phys2);
     matC = mallocContiguous(sizeof(int) * MAT_SIZE * MAT_SIZE, &phys3);
@@ -71,23 +85,27 @@ int main()
 
     printf("init matrix done\n");
 
-    pthread_t threads[NUM_THREADS];
+    matrix_mult(matA,matB,matC,MAT_SIZE);
 
-    for (int i = 0; i < NUM_THREADS; i++)
-    {
-        pthread_create(&threads[i], NULL, gen_row_result, (void *)i);
-    }
+    // pthread_t threads[NUM_THREADS];
 
-    for (int i = 0; i < NUM_THREADS; i++)
-    {
-        pthread_join(threads[i], NULL);
-        printf("thread %d joined\n", i);
-    }
+    // for (int i = 0; i < NUM_THREADS; i++)
+    // {
+    //     pthread_create(&threads[i], NULL, gen_row_result, (void *)i);
+    // }
+
+    // for (int i = 0; i < NUM_THREADS; i++)
+    // {
+    //     pthread_join(threads[i], NULL);
+    //     // printf("thread %d joined\n", i);
+    // }
 
     // print_matrix_1D(matC, MAT_SIZE);
 
     freeContiguous(matA);
     freeContiguous(matB);
     freeContiguous(matC);
+    close_cma_device();
+
     printf("exiting\n");
 }
