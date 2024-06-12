@@ -13,7 +13,7 @@
 #include <fcntl.h>
 #include <sys/types.h>
 #include <sys/mman.h>
-#include "contiguousMalloc.h"
+#include "cma_malloc.h"
 
 #if defined(HAVE_LIBNUMA)
 #include <numa.h>

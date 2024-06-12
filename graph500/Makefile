@@ -18,7 +18,7 @@ endif
 GRAPH500_SOURCES=graph500.c options.c rmat.c kronecker.c verify.c prng.c \
 	xalloc.c timer.c 
 
-CONTIG_MALLOC_SOURCES=contiguousMalloc.c contiguousMalloc.h cma_malloc.h
+CONTIG_MALLOC_SOURCES=cma_malloc.h cma_malloc.c
 
 MAKE_EDGELIST_SOURCES=make-edgelist.c options.c rmat.c kronecker.c prng.c \
 	xalloc.c timer.c 

@@ -20,7 +20,7 @@ static int int64_cas(int64_t* p, int64_t oldval, int64_t newval);
 #include "../xalloc.h"
 #include "../generator/graph_generator.h"
 #include "../timer.h"
-#include "../contiguousMalloc.h"
+#include "../cma_malloc.h"
 #include "bitmap.h"
 
 #define MINVECT_SIZE 2
@@ -28,7 +28,7 @@ static int int64_cas(int64_t* p, int64_t oldval, int64_t newval);
 #define ALPHA 14
 #define BETA  24
 
-static int64_t maxvtx, nv, sz;
+static int64_t maxvtx, nv, sz, xadjstoresz;
 static int64_t * restrict xoff; /* Length 2*nv+2 */
 static int64_t * restrict xadjstore; /* Length MINVECT_SIZE + (xoff[nv] == nedge) */
 static int64_t * restrict xadj;
@@ -63,8 +63,7 @@ alloc_graph (int64_t nedge)
   // SWITCH TO CONTIG MALLOC
   /*******/
 #ifdef DBG_USE_CMA
-  uintptr_t phys;
-  xoff = mallocContiguous(sz, &phys);
+  xoff = mmap(NULL, sz, PROT_READ | PROT_WRITE, MAP_SHARED, cma_fd, 0);
 #else
   xoff = xmalloc_large_ext(sz);
 #endif
@@ -74,6 +73,9 @@ alloc_graph (int64_t nedge)
   return 0;
 }
 
+#define XOFF(k) (xoff[2 * (k)])
+#define XENDOFF(k) (xoff[1 + 2 * (k)])
+
 static void
 free_graph (void)
 {
@@ -82,7 +84,7 @@ free_graph (void)
   // SWITCH TO CONTIG FREE
   /*******/
 #ifdef DBG_USE_CMA
-  freeContiguous(xoff);
+  munmap(xoff,sz);
 #else
   xfree_large(xoff);
 #endif
@@ -92,15 +94,16 @@ free_graph (void)
 // SWITCH TO CONTIG FREE
 /*******/
 #ifdef DBG_USE_CMA
-  freeContiguous(xadjstore);
+  munmap(xadjstore,xadjstoresz);
+  DEBUG_PRINT("xfree destroy 3 complete\n");
+
 #else
   xfree_large(xadjstore);
 #endif
   /*******/
 }
 
-#define XOFF(k) (xoff[2 * (k)])
-#define XENDOFF(k) (xoff[1 + 2 * (k)])
+
 
 static int64_t
 prefix_sum(int64_t *buf)
@@ -190,11 +193,10 @@ setup_deg_off(const struct packed_edge *restrict IJ, int64_t nedge)
       DEBUG_PRINT("xmalloc_large_ext 3 %lu\n", (XOFF(nv) + MINVECT_SIZE) * sizeof(*xadjstore));
 // SWITCH TO CONTIG MALLOC
 /*******/
-#ifdef DBG_USE_CMA
-      uintptr_t phys;
-      if (!(xadjstore = mallocContiguous((XOFF(nv) + MINVECT_SIZE) * sizeof(*xadjstore), &phys)))
+#ifdef DBG_USE_CMA      
+      if (!(xadjstore = mmap(NULL, (XOFF(nv) + MINVECT_SIZE) * sizeof(*xadjstore), PROT_READ | PROT_WRITE, MAP_SHARED, cma_fd, 0)))
         err = -1;
-      DEBUG_PRINT("xadjstroe at phys %lu\n", phys);
+      xadjstoresz = (XOFF(nv) + MINVECT_SIZE) * sizeof(*xadjstore);
 #else
       if (!(xadjstore = xmalloc_large_ext((XOFF(nv) + MINVECT_SIZE) * sizeof(*xadjstore))))
         err = -1;
@@ -406,6 +408,8 @@ bfs_top_down_step(int64_t *bfs_tree, int64_t *vlist, int64_t *local, int64_t *k1
   return;
 }
 
+
+
 int
 make_bfs_tree (int64_t *bfs_tree_out, int64_t *max_vtx_out,
 	       int64_t srcvtx)
@@ -413,17 +417,17 @@ make_bfs_tree (int64_t *bfs_tree_out, int64_t *max_vtx_out,
   int64_t * restrict bfs_tree = bfs_tree_out;
   int err = 0;
 
-  int64_t * restrict vlist = NULL;
   int64_t k1, k2;
-
+  int64_t * restrict vlist = NULL;
+  
   *max_vtx_out = maxvtx;
 
   DEBUG_PRINT("xmalloc_large 6 %lu\n", nv * sizeof(*vlist));
   // SWITCH TO CONTIG MALLOC
   /******/
 #ifdef DBG_USE_CMA
-  uintptr_t phys;
-  vlist = reuseMallocContiguous(nv * sizeof(*vlist), &phys, 6);
+  if(!vlist)
+    vlist = mmap(NULL, nv * sizeof(*vlist), PROT_READ | PROT_WRITE, MAP_SHARED, cma_fd, 0);
 #else
   vlist = xmalloc_large(nv * sizeof(*vlist));
 #endif
@@ -488,7 +492,7 @@ make_bfs_tree (int64_t *bfs_tree_out, int64_t *max_vtx_out,
   // SWITCH TO CONTIG FREE
   /************/
 #ifdef DBG_USE_CMA
-  reuseFreeContiguous(vlist);
+  munmap(vlist,nv * sizeof(*vlist));
 #else
   xfree_large(vlist);
 #endif

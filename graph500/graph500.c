@@ -30,7 +30,7 @@
 #include "generator/splittable_mrg.h"
 #include "generator/graph_generator.h"
 #include "generator/make_graph.h"
-#include "contiguousMalloc.h"
+#include "cma_malloc.h"
 
 static int64_t nvtx_scale;
 
@@ -54,23 +54,16 @@ static void output_results (const int64_t SCALE, int64_t nvtx_scale,
 			    const int NBFS,
 			    const double *bfs_time, const int64_t *bfs_nedge);
 
-int cma_fd=-1;
 
-void open_cma_device(){
-    cma_fd = open(CMA_MALLOC_DEVICE_COMPLETE_FILENAME, O_RDWR);
-    printf("cma fd value %d\n",cma_fd);
-}
-
-void close_cma_device(){
-    close(cma_fd);
-}
 
 
 main (int argc, char **argv)
 {
   // Init CMA lib
+  #ifdef DBG_USE_CMA
   open_cma_device();
-
+  #endif
+  
   int64_t desired_nedge;
   if (sizeof (int64_t) < 8) {
     fprintf (stderr, "No 64-bit support.\n");
@@ -127,7 +120,7 @@ main (int argc, char **argv)
   // SWITCH TO CONTIG FREE
   /*******/
   #ifdef DBG_USE_CMA
-    freeContiguous(IJ);
+    munmap(IJ, nedge * sizeof(*IJ));
   #else
     xfree_large (IJ);
   #endif
@@ -169,8 +162,7 @@ run_bfs (void)
     // SWITCH TO CONTIG MALLOC
     /********/
 #ifdef DBG_USE_CMA
-    uintptr_t phys;
-    has_adj = mallocContiguous(nvtx_scale * sizeof(*has_adj), &phys);
+    has_adj = mmap(NULL, nvtx_scale * sizeof(*has_adj), PROT_READ | PROT_WRITE, MAP_SHARED, cma_fd, 0);
 #else
     has_adj = xmalloc_large(nvtx_scale * sizeof(*has_adj));
 #endif
@@ -232,7 +224,7 @@ run_bfs (void)
 // SWITCH TO CONTIG FREE
 /**********/
 #ifdef DBG_USE_CMA
-    freeContiguous(has_adj);
+    munmap(has_adj,nvtx_scale * sizeof(*has_adj));
 #else
     xfree_large(has_adj);
 #endif
@@ -256,6 +248,7 @@ run_bfs (void)
     close(fd);
   }
 
+
   for (m = 0; m < NBFS; ++m)
   {
     int64_t *bfs_tree, max_bfsvtx;
@@ -265,8 +258,7 @@ run_bfs (void)
 // SWITCH TO CONTIG MALLOC
 /**********/
 #ifdef DBG_USE_CMA
-    uintptr_t phys;
-    bfs_tree = reuseMallocContiguous(nvtx_scale * sizeof(*bfs_tree), &phys, 5);
+    bfs_tree = mmap(NULL, nvtx_scale * sizeof(*bfs_tree), PROT_READ | PROT_WRITE, MAP_SHARED, cma_fd, 0);
 #else
     bfs_tree = xmalloc_large(nvtx_scale * sizeof(*bfs_tree));
 #endif
@@ -298,7 +290,7 @@ run_bfs (void)
     // SWITCH TO CONTIG FREE
     /******/
     #ifdef DBG_USE_CMA
-    reuseFreeContiguous(bfs_tree);
+    munmap(bfs_tree,nvtx_scale * sizeof(*bfs_tree));
 #else
     xfree_large(bfs_tree);
 #endif
