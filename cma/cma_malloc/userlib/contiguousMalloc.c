@@ -6,9 +6,10 @@
 #include <unistd.h>     // Close
 #include <sys/ioctl.h>  // ioctl
 #include <sys/mman.h>   // mmap
+#include <stdint.h>     // uintptr_t
 
 // User include files
-#include "cma_malloc.h"
+#include "../shared/cma_malloc.h"
 #include "contiguousMalloc.h"
 #define PG_SIZE 4096
 #define DEBUG
@@ -20,22 +21,17 @@
 
 #define maybe_printf(fmt, ...) do { if (DEBUGPRINT) fprintf(stderr, fmt, __VA_ARGS__); } while (0)
 
-struct cma_space_request_struct cma_regions[1024];
+#define MAX_NUM_CMA_REGIONS 1024
+struct cma_region_struct cma_regions[MAX_NUM_CMA_REGIONS];
 int cma_region_count = 0;
 
-struct cma_space_request_struct *find_cma_region(uintptr_t ptr)
+struct cma_region_struct *find_cma_region(uintptr_t ptr)
 {
     for (int i = 0; i < cma_region_count; i++)
     {
-        if (cma_regions[i].kern_addr == ptr)
+        if (cma_regions[i].user_addr == ptr)
         {
-            struct cma_space_request_struct *res;
-            res = malloc(sizeof(struct cma_space_request_struct));
-
-            res->kern_addr = cma_regions[i].kern_addr;
-            res->real_addr = cma_regions[i].real_addr;
-            res->size = cma_regions[i].size;
-            return res;
+            return &cma_regions[i];
         }
     }
     return NULL;
@@ -54,7 +50,7 @@ size_t page_align_size(size_t size)
     return size - rem + PG_SIZE;
 }
 
-void *mallocContiguous(const size_t size, uintptr_t *const phys_addr)
+void *malloc_contiguous(const size_t size, uintptr_t *const phys_addr)
 {
     const size_t aligned_size = page_align_size(size);
 
@@ -92,8 +88,9 @@ void *mallocContiguous(const size_t size, uintptr_t *const phys_addr)
 
     // keep track of allocated cma region mapped to userspace, to make freeing it easier
     cma_regions[cma_region_count].size = req.size;
-    cma_regions[cma_region_count].kern_addr = map_addr;
+    cma_regions[cma_region_count].user_addr = (intptr_t)map_addr;
     cma_regions[cma_region_count].real_addr = req.real_addr;
+    cma_regions[cma_region_count].in_use = 1;
     cma_region_count++;
 
     // printf("allocated region of size %lu at phys addr %lu\n", req.size, req.real_addr);
@@ -103,34 +100,95 @@ void *mallocContiguous(const size_t size, uintptr_t *const phys_addr)
     return map_addr;
 }
 
-int freeContiguous(void *const ptr)
+int free_contiguous(void *const ptr)
 {
     // The kernel module requires only the physical address to release the contiguous memory
-    struct cma_space_request_struct *req = find_cma_region(ptr);
-    if (req == NULL)
+    struct cma_region_struct *reg = find_cma_region((uintptr_t) ptr);
+    if (reg == NULL)
     {
         maybe_printf("Could not find CMA region at this address %d (%s)\n", errno, strerror(errno));
         return -1;
     }
+
+    struct cma_space_request_struct req = {
+        .real_addr = reg->real_addr,
+        .size = reg->size};
+
     // printf("freeing region of size %lu from phys addr %lu\n", req->size, req->real_addr);
 
-    if (munmap(ptr, req->size) != 0)
+    if (munmap(ptr, req.size) != 0)
     {
         maybe_printf("Munmap failed: %d (%s)\n", errno, strerror(errno));
         return -1;
     }
     int fd = open(CMA_MALLOC_DEVICE_COMPLETE_FILENAME, O_RDWR);
-    if (fd < 0){
+    if (fd < 0)
+    {
         maybe_printf("Open failed! Error: %d (%s)\n", errno, strerror(errno));
         return -1;
     }
     // printf("req addr %lu\n", req->real_addr);
-    if (ioctl(fd, CMA_MALLOC_FREE, req) != 0)
+    if (ioctl(fd, CMA_MALLOC_FREE, &req) != 0)
     {
         maybe_printf("ioctl CMA_MALLOC_FREE failed: %d(%s)\n", errno, strerror(errno));
         return -1;
     }
 
+    memset(reg, 0, sizeof(struct cma_region_struct));
+
+    DEBUG_PRINT("freed cma region\n");
+
+
     close(fd);
     return 0;
+}
+
+void *reuse_malloc_contiguous(const size_t size, uintptr_t *const phys_addr)
+{
+    size_t aligned_size = page_align_size(size);
+    for (int i = 0; i < cma_region_count; i++)
+    {
+        if (cma_regions[i].size == aligned_size && cma_regions[i].in_use == 0)
+        {
+            DEBUG_PRINT("found region with size %lu\n", size);
+            cma_regions[i].in_use = 1;
+            return (void*)cma_regions[i].user_addr;
+        }
+    }
+
+    return malloc_contiguous(size, phys_addr);
+}
+
+int reuse_free_contiguous(void *const ptr)
+{
+    struct cma_region_struct *req = find_cma_region((uintptr_t)ptr);
+    if (req == NULL)
+    {
+        maybe_printf("Could not find CMA region at this address %d (%s)\n", errno, strerror(errno));
+        return -1;
+    }
+
+    DEBUG_PRINT("marking region with size %lu as reusable\n", req->size);
+
+    req->in_use = 0;
+    return 0;
+}
+
+void init_cma_regions_list()
+{
+    printf("init cma list\n");
+    memset(cma_regions, 0, sizeof(struct cma_region_struct) * MAX_NUM_CMA_REGIONS);
+}
+
+void free_all_cmas()
+{
+    for (int i = 0; i < MAX_NUM_CMA_REGIONS; i++)
+    {
+        if (cma_regions[i].size > 0 && cma_regions[i].user_addr != 0)
+        {
+            free_contiguous((void*)cma_regions[i].user_addr);
+        }
+    }
+
+    DEBUG_PRINT("all regions freed\n");
 }

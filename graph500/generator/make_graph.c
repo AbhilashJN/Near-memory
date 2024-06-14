@@ -14,7 +14,7 @@
 #include <limits.h>
 #include <assert.h>
 #include <math.h>
-#include "../contiguousMalloc.h"
+#include "../../cma/cma_malloc/userlib/contiguousMalloc.h"
 #ifdef __MTA__
 #include <sys/mta_task.h>
 #endif
@@ -54,9 +54,9 @@ void make_graph(int log_numverts, int64_t M, uint64_t userseed1, uint64_t userse
   DEBUG_PRINT("xmalloc 1 %lu\n", M * sizeof(packed_edge));
   // SWITCH TO CONTIG MALLOC
   /*******/
-  #ifdef DBG_USE_CMA
+  #ifdef USE_CMA
     uintptr_t phys;
-    packed_edge *edges = mallocContiguous(M * sizeof(packed_edge), &phys);
+    packed_edge *edges = malloc_contiguous(M * sizeof(packed_edge), &phys);
   #else 
     packed_edge* edges = (packed_edge*)xmalloc(M * sizeof(packed_edge));
   #endif

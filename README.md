@@ -28,31 +28,42 @@
     bash kernel.sh                                                      # only if using vtune & you want to recompile the kernel to 5.10.198 version
 
 ## CMA Setup
-
-As common modifications to the GRUB file won't work in CloudLab, we need to use the console:
-- Add `cma=20G` after the 'linux xxxx' line.
-
-To check if CMA is reserved successfully:
-- Use `dmesg | grep cma`.
+Follow steps 1 - 13 in ./cma/README.md to make CMA ready for use.
 
 ## Execution Instructions
 
-### CMA
+### Test benchmarks
 
-Navigate to the CMA directory and compile the modules and programs:
-```bash
-cd cma/cma_malloc
-cd module                                                                    # for libraries
-make
-make install
-cd ../prog
-make
-```
+Build the test programs:
+
+    cd cma/cma_malloc/programs
+    make                    # builds all programs without CMA malloc
+
+                    #OR
+
+    USE_CMA=1 make          # builds all programs with CMA malloc 
+
+Run the programs:
+
+    # simple benchmark
+    ./simple <array_length>
+
+
+    # pointer chasing benchmark
+    ./pointer_chase <array_length> <num_iterations>
+
+
 
 ### graph500
     cd graph500
     cp make-incs/make.inc-inuse make.inc
-    make omp-csr/omp-csr                                                     # compile
+    make omp-csr/omp-csr                          # compile without CMA malloc
+
+                        #OR
+
+    USE_CMA=1 make omp-csr/omp-csr                # compile with CMA malloc           
+
+
 #### single run: 
     ./omp-csr/omp-csr (-s 4 -e 10 -t 2)                                      # (-s 4 -e 10 -t 2), s for 2^s nodes, e for edge factor, t for thread number
     ./omp-csr/omp-csr-pim (-s 4 -e 10 -t 2)                                  # (-s 4 -e 10 -t 2), s for 2^s nodes, e for edge factor, t for thread number

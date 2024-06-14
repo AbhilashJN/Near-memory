@@ -30,7 +30,7 @@
 #include "generator/splittable_mrg.h"
 #include "generator/graph_generator.h"
 #include "generator/make_graph.h"
-#include "contiguousMalloc.h"
+#include "../cma/cma_malloc/userlib/contiguousMalloc.h"
 
 static int64_t nvtx_scale;
 
@@ -58,7 +58,7 @@ int
 main (int argc, char **argv)
 {
   // Init CMA lib
-  initCMARegionsList();
+  init_cma_regions_list();
 
   int64_t desired_nedge;
   if (sizeof (int64_t) < 8) {
@@ -115,15 +115,15 @@ main (int argc, char **argv)
   DEBUG_PRINT("xfree_large 1 %lu\n", nedge * sizeof(*IJ));
   // SWITCH TO CONTIG FREE
   /*******/
-  #ifdef DBG_USE_CMA
-    freeContiguous(IJ);
+  #ifdef USE_CMA
+    free_contiguous(IJ);
   #else
     xfree_large (IJ);
   #endif
   /*******/
 
-#ifdef DBG_USE_CMA
-    freeAllCMAs();
+#ifdef USE_CMA
+    free_all_cmas();
 #endif
 
     // output_results (SCALE, nvtx_scale, edgefactor, A, B, C, D,
@@ -156,9 +156,9 @@ run_bfs (void)
     DEBUG_PRINT("xmalloc_large 4 %lu\n", nvtx_scale * sizeof(*has_adj));
     // SWITCH TO CONTIG MALLOC
     /********/
-#ifdef DBG_USE_CMA
+#ifdef USE_CMA
     uintptr_t phys;
-    has_adj = mallocContiguous(nvtx_scale * sizeof(*has_adj), &phys);
+    has_adj = malloc_contiguous(nvtx_scale * sizeof(*has_adj), &phys);
 #else
     has_adj = xmalloc_large(nvtx_scale * sizeof(*has_adj));
 #endif
@@ -219,8 +219,8 @@ run_bfs (void)
     DEBUG_PRINT("xfree_large 4\n");
 // SWITCH TO CONTIG FREE
 /**********/
-#ifdef DBG_USE_CMA
-    freeContiguous(has_adj);
+#ifdef USE_CMA
+    free_contiguous(has_adj);
 #else
     xfree_large(has_adj);
 #endif
@@ -252,9 +252,9 @@ run_bfs (void)
     DEBUG_PRINT("xmalloc_large 5 %lu\n", nvtx_scale * sizeof(*bfs_tree));
 // SWITCH TO CONTIG MALLOC
 /**********/
-#ifdef DBG_USE_CMA
+#ifdef USE_CMA
     uintptr_t phys;
-    bfs_tree = reuseMallocContiguous(nvtx_scale * sizeof(*bfs_tree), &phys);
+    bfs_tree = reuse_malloc_contiguous(nvtx_scale * sizeof(*bfs_tree), &phys);
 #else
     bfs_tree = xmalloc_large(nvtx_scale * sizeof(*bfs_tree));
 #endif
@@ -285,8 +285,8 @@ run_bfs (void)
     DEBUG_PRINT("xfree_large 5\n");
     // SWITCH TO CONTIG FREE
     /******/
-    #ifdef DBG_USE_CMA
-    reuseFreeContiguous(bfs_tree);
+    #ifdef USE_CMA
+    reuse_free_contiguous(bfs_tree);
 #else
     xfree_large(bfs_tree);
 #endif

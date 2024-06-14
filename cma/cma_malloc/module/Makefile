@@ -10,3 +10,6 @@ clean:
 
 install:
 	sudo insmod cma_malloc.ko
+
+uninstall:
+	sudo rmmod cma_malloc.ko

@@ -27,7 +27,7 @@
 #include <omp.h>
 #endif
 #include "utils.h"
-#include "../contiguousMalloc.h"
+#include "../../cma/cma_malloc/userlib/contiguousMalloc.h"
 
 #if defined(_OPENMP)
 #define OMP(x_) _Pragma(x_)

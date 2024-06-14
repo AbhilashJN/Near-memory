@@ -10,15 +10,15 @@
  *
  * @warning There is no automatic cleanup
  */
-void* mallocContiguous(const size_t size, uintptr_t* const phys_addr);
+void* malloc_contiguous(const size_t size, uintptr_t* const phys_addr);
 
 /**
  * Frees the earlier 
  */
-int freeContiguous(void *const ptr);
+int free_contiguous(void *const ptr);
 
 // Init CMA regions list to 0
-void initCMARegionsList();
+void init_cma_regions_list();
 
 // check if an existing CMA region can be reused, else allocate new one.
 /**
@@ -29,10 +29,12 @@ void initCMARegionsList();
  *
  * @warning There is no automatic cleanup
  */
-void *reuseMallocContiguous(const size_t size, uintptr_t *const phys_addr);
+void *reuse_malloc_contiguous(const size_t size, uintptr_t *const phys_addr);
 
 // mark CMA region as available for reuse.
-int reuseFreeContiguous(void *const ptr);
+int reuse_free_contiguous(void *const ptr);
+
+void free_all_cmas();
 
 #ifdef DBG_PRINT
 #define DEBUG_PRINT(...) printf(__VA_ARGS__)

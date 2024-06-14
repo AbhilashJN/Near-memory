@@ -20,7 +20,7 @@ static int int64_cas(int64_t* p, int64_t oldval, int64_t newval);
 #include "../xalloc.h"
 #include "../generator/graph_generator.h"
 #include "../timer.h"
-#include "../contiguousMalloc.h"
+#include "../../cma/cma_malloc/userlib/contiguousMalloc.h"
 #include "bitmap.h"
 
 #define MINVECT_SIZE 2
@@ -62,9 +62,9 @@ alloc_graph (int64_t nedge)
 
   // SWITCH TO CONTIG MALLOC
   /*******/
-#ifdef DBG_USE_CMA
+#ifdef USE_CMA
   uintptr_t phys;
-  xoff = mallocContiguous(sz, &phys);
+  xoff = malloc_contiguous(sz, &phys);
 #else
   xoff = xmalloc_large_ext(sz);
 #endif
@@ -81,8 +81,8 @@ free_graph (void)
   DEBUG_PRINT("xfree destroy 2\n");
   // SWITCH TO CONTIG FREE
   /*******/
-#ifdef DBG_USE_CMA
-  freeContiguous(xoff);
+#ifdef USE_CMA
+  free_contiguous(xoff);
 #else
   xfree_large(xoff);
 #endif
@@ -91,8 +91,8 @@ free_graph (void)
   DEBUG_PRINT("xfree destroy 3\n");
 // SWITCH TO CONTIG FREE
 /*******/
-#ifdef DBG_USE_CMA
-  freeContiguous(xadjstore);
+#ifdef USE_CMA
+  free_contiguous(xadjstore);
 #else
   xfree_large(xadjstore);
 #endif
@@ -190,9 +190,9 @@ setup_deg_off(const struct packed_edge *restrict IJ, int64_t nedge)
       DEBUG_PRINT("xmalloc_large_ext 3 %lu\n", (XOFF(nv) + MINVECT_SIZE) * sizeof(*xadjstore));
 // SWITCH TO CONTIG MALLOC
 /*******/
-#ifdef DBG_USE_CMA
+#ifdef USE_CMA
       uintptr_t phys;
-      if (!(xadjstore = mallocContiguous((XOFF(nv) + MINVECT_SIZE) * sizeof(*xadjstore), &phys)))
+      if (!(xadjstore = malloc_contiguous((XOFF(nv) + MINVECT_SIZE) * sizeof(*xadjstore), &phys)))
         err = -1;
       DEBUG_PRINT("xadjstroe at phys %lu\n", phys);
 #else
@@ -421,9 +421,9 @@ make_bfs_tree (int64_t *bfs_tree_out, int64_t *max_vtx_out,
   DEBUG_PRINT("xmalloc_large 6 %lu\n", nv * sizeof(*vlist));
   // SWITCH TO CONTIG MALLOC
   /******/
-#ifdef DBG_USE_CMA
+#ifdef USE_CMA
   uintptr_t phys;
-  vlist = reuseMallocContiguous(nv * sizeof(*vlist), &phys);
+  vlist = reuse_malloc_contiguous(nv * sizeof(*vlist), &phys);
 #else
   vlist = xmalloc_large(nv * sizeof(*vlist));
 #endif
@@ -487,8 +487,8 @@ make_bfs_tree (int64_t *bfs_tree_out, int64_t *max_vtx_out,
   DEBUG_PRINT("xfree_large 6\n");
   // SWITCH TO CONTIG FREE
   /************/
-#ifdef DBG_USE_CMA
-  reuseFreeContiguous(vlist);
+#ifdef USE_CMA
+  reuse_free_contiguous(vlist);
 #else
   xfree_large(vlist);
 #endif

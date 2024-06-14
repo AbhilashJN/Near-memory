@@ -5,20 +5,18 @@ BUILD_OPENMP = No
 BUILD_XMT = No
 include make.inc
 
-ifeq ($(USE_CMA), TRUE)
-DEF_FLAGS=-DDBG_USE_CMA -DNDBG_PRINT
-else ifeq ($(USE_CMA_PRINT), TRUE)
-DEF_FLAGS=-DDBG_USE_CMA -DDBG_PRINT
-else ifeq ($(USE_PRINT), TRUE)
-DEF_FLAGS=-DNDBG_USE_CMA -DDBG_PRINT
-else
-DEF_FLAGS=-DNDBG_USE_CMA -DNDBG_PRINT
+ifeq ($(USE_CMA), 1)
+DEF_FLAGS+=-DUSE_CMA
+endif
+
+ifeq ($(DBG_PRINT), 1)
+DEF_FLAGS+=-DDBG_PRINT
 endif
 
 GRAPH500_SOURCES=graph500.c options.c rmat.c kronecker.c verify.c prng.c \
 	xalloc.c timer.c 
 
-CONTIG_MALLOC_SOURCES=contiguousMalloc.c contiguousMalloc.h cma_malloc.h
+CONTIG_MALLOC_SOURCES=../cma/cma_malloc/userlib/contiguousMalloc.c
 
 MAKE_EDGELIST_SOURCES=make-edgelist.c options.c rmat.c kronecker.c prng.c \
 	xalloc.c timer.c 

@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <sys/time.h>
 #include <stdint.h>
-#include "contiguousMalloc.h"
+#include "../userlib/contiguousMalloc.h"
 
 typedef long int l_int;
 
@@ -55,11 +55,19 @@ void setup_pointer_path(int **table, l_int *indices, l_int length)
     table[indices[length - 1]] = (int *)&table[indices[0]];
 }
 
-int **create_pointer_table(l_int length, l_int* indices,uintptr_t* phys_addr )
+int **create_pointer_table(l_int length, l_int* indices)
 {
     l_int reqSize = sizeof(int*) * length;
+    int **table;
 
-    int **table = mallocContiguous(reqSize, phys_addr);
+    #ifdef USE_CMA
+        uintptr_t phys_addr;
+        table = malloc_contiguous(reqSize, &phys_addr);
+        printf("CMA physical address: %p\n", (void*) phys_addr);
+    #else
+        table = malloc(reqSize);
+    #endif
+
     setup_pointer_path(table, indices, length);
     
     free(indices);
@@ -103,58 +111,68 @@ void run_pointer_chase(int **table, l_int length, l_int iterations)
 
 int main(int argc, char *argv[])
 {
-
-    l_int length = 1 * 1024 * 1024 * 1024;
-
-    if (argc == 2)
-    {
-        // printf("\nUsage: cache-level <array_length>\n\n");
-        // printf("   - array_length: anumber of elements in the array to be used for the test.\n");
-        // exit(-1);
-        int l = atoi(argv[1]);
-        if (l < 1)
-        {
-            printf("Invalid array length\n");
-            exit(-1);
-        }
-    
-    length = l;
+    if (argc < 3){
+        printf("\nUsage: pointer_chase <array_length> <num_iterations>\n\n");
+        printf("   - array_length: number of elements in the array to be used for the test.\n");
+        printf("   - num_iterations: number of iterations to be used for the test.\n");
+        printf("\n\n");
+        exit(-1);
     }
 
-    l_int iterations = 1000000000;
-    // l_int iterations = 1000000;
+    l_int length = atoi(argv[1]);
+    if (length < 1)
+    {
+        printf("Invalid array length\n");
+        exit(-1);
+    }
+    
 
+    l_int iterations = atoi(argv[2]);
+    if (iterations < 1)
+    {
+        printf("Invalid iterations\n");
+        exit(-1);
+    }
+    
     printf("Running pointer chase with %ld pointers for %ld iterations:\n\n", length, iterations);
 
+    // Create list of randomly shuffled indices
     l_int *indices = create_shuffled_indices(length);
-    struct timeval tv1, tv2, tv3, tv4;
-
     printf("Created shuffled indices. Starting table creation\n");
 
-    uintptr_t phys_addr;
-    gettimeofday(&tv1, NULL);
+    
+    struct timeval tv1, tv2, tv3, tv4;
 
-    int **table = create_pointer_table(length, indices, &phys_addr);
+    // Initialize pointer table
+    gettimeofday(&tv1, NULL);
+    int **table = create_pointer_table(length, indices);
     gettimeofday(&tv2, NULL);
 
     float time_ns = get_time_diff(tv1, tv2);
     float time_ms = time_ns / 1000000;
     printf("Total time for table init: %.2f ms\n", time_ms);
 
+
+    // Run pointer chasing
     gettimeofday(&tv3, NULL);
     run_pointer_chase(table, length, iterations);
     gettimeofday(&tv4, NULL);
 
     time_ns = get_time_diff(tv3, tv4);
-    time_ms = time_ns / 1000.0;
-    printf("Total time pointer chasing: %.2f us\n", time_ms);
+    time_ms = time_ns / 1000000;
+    printf("Total time pointer chasing: %.2f ms\n", time_ms);
 
-    l_int reqSize = sizeof(int*) * length;
 
-    if (freeContiguous(table) != 0)
-    {
-        printf("Failed to free memory!\n");
-        exit(EXIT_FAILURE);
-    }
+    // cleanup
+    #ifdef USE_CMA
+        if (free_contiguous(table) != 0)
+        {
+            printf("Failed to free memory!\n");
+            exit(EXIT_FAILURE);
+        }
+    #else
+        free(table);
+    #endif
+
     return 0;
 }

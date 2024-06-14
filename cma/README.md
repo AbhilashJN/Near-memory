@@ -25,24 +25,48 @@ sudo make install
 6. Reboot the system `sudo reboot`. Make sure to enter the boot menu from the cloudlab console when rebooting.
 
 7. Choose "Advanced options for Ubuntu".
+
 8. Inside that, go to "Ubuntu 5.10.98" (the version we are using) and press "e" to edit.
+
 9. Scroll down until you find the line starting with "linux ..."
-10. At the end of the line add the following " cma=20G". (Replace 20G with whatever size you want to reserve).
+
+10. At the end of the line append the following " cma=20G". (Replace 20G with whatever size you want to reserve).
+
 11. Press Ctrl+x to reboot.
-12. Build and install the kernel module
+
+12. Verify that CMA has been enabled. If done correctly, the fields "CmaTotal" and "CmaFree" will be visible in `cat /proc/meminfo`
+
+
+13. Build and install the kernel module
 ```
 cd cma_malloc
 cd module
 make
 make install
 ```
-13. Build the test programs.
+
+
+14. Build the test programs.
 ```
-cd prog
-make
+cd cma_malloc/programs
+
+# builds all programs without CMA malloc
+make   
+
+                #OR
+
+# builds all programs with CMA malloc 
+USE_CMA=1 make  
 ```
-14. Run the contiguous pointer chase program
+
+
+15. Run the programs
 ```
-./pc_contiguous
+# simple benchmark
+./simple <array_length>
+
+
+# pointer chasing benchmark
+./pointer_chase <array_length> <num_iterations>
 ```
 
