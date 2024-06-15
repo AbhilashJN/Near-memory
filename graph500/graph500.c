@@ -58,7 +58,10 @@ int
 main (int argc, char **argv)
 {
   // Init CMA lib
-  init_cma_regions_list();
+  #ifdef USE_CMA
+    open_cma_device();
+    init_cma_regions_list();
+  #endif
 
   int64_t desired_nedge;
   if (sizeof (int64_t) < 8) {
@@ -124,6 +127,7 @@ main (int argc, char **argv)
 
 #ifdef USE_CMA
     free_all_cmas();
+    close_cma_device();
 #endif
 
     // output_results (SCALE, nvtx_scale, edgefactor, A, B, C, D,
@@ -254,7 +258,7 @@ run_bfs (void)
 /**********/
 #ifdef USE_CMA
     uintptr_t phys;
-    bfs_tree = reuse_malloc_contiguous(nvtx_scale * sizeof(*bfs_tree), &phys);
+    bfs_tree = malloc_contiguous(nvtx_scale * sizeof(*bfs_tree), &phys);
 #else
     bfs_tree = xmalloc_large(nvtx_scale * sizeof(*bfs_tree));
 #endif
@@ -286,7 +290,7 @@ run_bfs (void)
     // SWITCH TO CONTIG FREE
     /******/
     #ifdef USE_CMA
-    reuse_free_contiguous(bfs_tree);
+    free_contiguous(bfs_tree);
 #else
     xfree_large(bfs_tree);
 #endif

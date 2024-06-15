@@ -9,177 +9,140 @@
 #include <linux/dma-mapping.h>      // dma_alloc_*, dma_free
 #include <asm/uaccess.h>            // access_ok
 #include <linux/list.h>             // The linked list
+#include "../shared/cma_malloc.h"
 
-#include "../shared/cma_malloc.h"          // Contains module specific information like magic number
+#define MAX_ADDR_MAP_ENTRIES (PAGE_SIZE/sizeof(struct addr_map_elem))
 
-/**
- * YOU DO NOT WANT TO USE CMA LIKE THIS
- *
- * There is no good reason to have physically continious memory unless a different device is involved.
- * If a different device is involved, you want to write a driver.
- *
- * This code is a nice exercise and can be used while developing hardware. Try not to use it in production.
- *
- * The code can be made nicer with kref, mmap open and mmap close callback functions.
- * This is omitted here because it is not worth the effort for now.
- * This also means that resource leaking on process crash is basically a given.
- * The file drivers/rapidio/devices/rio_mport_cdev.c gives a nice example of proper resource handling
- * No efforts to clean up are made when this module is removed from the kernel
- */
-
-struct Allocation {
-    dma_addr_t dma_handle;
-    size_t size;
-    void* cpu_addr;
-    struct list_head list;
-    struct task_struct* caller;
-};
-static DEFINE_MUTEX(allocationListLock);      // allocationListLock protects allocationList and all of its items.
 static struct device* dma_dev;
-static LIST_HEAD(allocationList);
 
-static long allocate(struct cma_space_request_struct* req){
-    void* cpu_addr;
-    dma_addr_t dma_handle;
-    int retval;
-    if (req->size % PAGE_SIZE != 0) return -EINVAL;
-    dma_set_mask_and_coherent(dma_dev, DMA_BIT_MASK(64));
-    cpu_addr = dma_alloc_coherent(dma_dev, req->size, &dma_handle, GFP_USER);
-    if (cpu_addr == NULL){
-        return -ENOMEM;
-    } else {
-        // Handle the new linked list item
-        struct Allocation* alloc = kmalloc(sizeof(struct Allocation), GFP_KERNEL);
-        alloc->dma_handle = dma_handle;
-        alloc->size = req->size;
-        alloc->cpu_addr = cpu_addr;
-        alloc->caller = current;
-        // printk("***************************\n");
-        // printk("alloc item caller %d\n", alloc->caller->pid);
-        // printk("***************************\n");
-        INIT_LIST_HEAD(&alloc->list);
+struct addr_map_elem {
+  unsigned long vm_start;
+  size_t size;
+  void *cpu_addr;
+  dma_addr_t dma_handle;
+  struct kref ref;
+};
 
-        retval = mutex_lock_interruptible(&allocationListLock);
-        if (unlikely(retval != 0)){
-            kfree(alloc);
-            dma_free_coherent(dma_dev, req->size, cpu_addr, dma_handle);
-            return retval;
-        }
-        list_add(&alloc->list, &allocationList);
-        mutex_unlock(&allocationListLock);
 
-        req->real_addr = dma_handle;
-        req->kern_addr = (uintptr_t)cpu_addr;
-        return 0;
-    }
+struct addr_map_elem addr_map[MAX_ADDR_MAP_ENTRIES];
+
+static void free_map_info (struct addr_map_elem *info)
+{
+  if (info->vm_start != 0) {
+    ACL_DEBUG (KERN_DEBUG "free_map_info on vaddr %p, dma 0x%x\n", info->cpu_addr, info->dma_handle);
+    dma_free_coherent(dma_dev,
+            info->size,
+            info->cpu_addr,
+            info->dma_handle);
+    memset (info, 0, sizeof(*info) * 1);
+  }
 }
 
-static long deallocate(dma_addr_t phys_addr){
-    struct Allocation* alloc;
-    struct Allocation* item = NULL;
-    // printk("step 1\n");
-    int retval = mutex_lock_interruptible(&allocationListLock);
-    if (unlikely(retval != 0)) return retval;
-    list_for_each_entry(alloc, &allocationList, list){
-        if (alloc->dma_handle == phys_addr){
-            item = alloc;
-            break;
-        }
-    }
 
-    // TODO: Verify check
-    // if (item != NULL && item->caller == current)list_del(&item->list);
-    if (item != NULL && item->caller->tgid == current->tgid)
-        list_del(&item->list);
-    mutex_unlock(&allocationListLock);
-    // printk("step 2 itemisnull=%d  item caller %lu, current %lu\n", item != NULL, item->caller, current);
-
-    // TODO: Verify check
-    // if (item != NULL && item->caller == current){
-
-    // printk("***************************\n");
-    // printk("item caller %lu, current %d\n", item->caller->pid, current->pid);
-    // printk("item caller tgid %lu, tgid current %d\n", item->caller->tgid, current->tgid);
-    // printk("***************************\n");
-    // if (item != NULL)
-    if (item != NULL && item->caller->tgid == current->tgid)
-    {
-        if (item->caller->pid != current->pid)
-        {
-            printk("***************************\n");
-            printk("item caller pid %lu, current pid %d\n", item->caller->pid, current->pid);
-            printk("item caller tgid %lu, tgid current %d\n", item->caller->tgid, current->tgid);
-            printk("***************************\n");
-        }
-        dma_free_coherent(dma_dev, item->size, item->cpu_addr, item->dma_handle);
-        kfree(item);
-        // printk("step 3\n");
-
-        return 0;
-    }
-    else
-    {
-        // printk("step 4\n");
-        return -EINVAL;
-    }
+static void aclsoc_release_mmap_memory (struct kref *ref)
+{
+  struct addr_map_elem *info = container_of(ref, struct addr_map_elem, ref);
+  free_map_info (info);
 }
 
-static long cma_malloc_ioctl(struct file* fptr, const unsigned int cmd, const unsigned long arg){
-    struct cma_space_request_struct *userReq, req;
-    long retval;
-    userReq = (void*)arg;
-    if (!access_ok( userReq, sizeof(struct cma_space_request_struct))) return -EFAULT;
-    if (copy_from_user(&req, userReq, sizeof(struct cma_space_request_struct)) != 0) return -EBADE;
-    switch(cmd){
-        case CMA_MALLOC_ALLOC:
-            retval = allocate(&req);
-            if (retval == 0){
-                if (copy_to_user(userReq, &req, sizeof(struct cma_space_request_struct)) != 0) return -EBADE;
-            }
-            return retval;
-        case CMA_MALLOC_FREE:
-            // printk("IN FREE %lu\n", req.real_addr);
-            return deallocate(req.real_addr);
-        default:
-            return -EINVAL;
-            break;
-    }
-    return retval;
+
+/* aclsoc_vma_open and _close will are called during mmap/munmp
+ * operation. There are no direct call to these functions in this
+ * driver. */
+static void aclsoc_vma_open (struct vm_area_struct *vma)
+{
+  struct addr_map_elem *info = vma->vm_private_data;
+  kref_get(&info->ref);
 }
+
+static void aclsoc_vma_close (struct vm_area_struct *vma)
+{
+  struct addr_map_elem *info = vma->vm_private_data;
+  kref_put(&info->ref, aclsoc_release_mmap_memory);
+}
+
+static struct vm_operations_struct aclsoc_vm_ops = {
+  .open =  aclsoc_vma_open,
+  .close = aclsoc_vma_close,
+};
+
+
 
 static int cma_malloc_mmap(struct file* fptr, struct vm_area_struct* vma){
-    int retval;
-    int found = 0;
-    const struct Allocation* alloc;
-    dma_addr_t dma_handle = vma->vm_pgoff << PAGE_SHIFT;
-    size_t size = vma->vm_end - vma->vm_start;
+  int iMapInfo;
+  size_t size = vma->vm_end - vma->vm_start;
+  size_t allocated_size = size;
+  void *kalloc_memory = NULL;
+  dma_addr_t dma_handle;
+  struct addr_map_elem *info = NULL;
 
-    retval = mutex_lock_interruptible(&allocationListLock);
-    if (unlikely(retval != 0)) return retval;
-    list_for_each_entry(alloc, &allocationList, list){
-        if (alloc->dma_handle <= dma_handle && alloc->dma_handle + alloc->size >= dma_handle){
-            found = 1;
-            if (current != alloc->caller){
-                retval = -EINVAL;
-            } else {
-                retval = 0;
-            }
-            break;
-        }
-    }
-    mutex_unlock(&allocationListLock);
-    if (found == 0) return -EINVAL;
-    if (retval != 0) return retval;
+  printk (KERN_INFO "mmap started\n");
+  /* Make sure we have space to store this allocation */
+  for (iMapInfo = 0; iMapInfo < MAX_ADDR_MAP_ENTRIES; iMapInfo++) {
+    if (addr_map[iMapInfo].vm_start == 0) break;
+  }
 
-    dma_handle -= alloc->dma_handle;
-    if (dma_handle + size > alloc->size) return -EINVAL;
-    vma->vm_pgoff = dma_handle >> PAGE_SHIFT;
-    return dma_mmap_coherent(dma_dev, vma, alloc->cpu_addr, alloc->dma_handle, alloc->size);
+  printk (KERN_INFO "found mapinfo slot\n");
+
+
+  if (iMapInfo == MAX_ADDR_MAP_ENTRIES) {
+    printk (KERN_DEBUG "Out of addr_map buffers!\n");
+    return -ENOMEM;
+  }
+  info = &(addr_map[iMapInfo]);
+
+  printk (KERN_INFO "map info slot addr %p\n",info);
+
+  kalloc_memory = dma_alloc_coherent(dma_dev, allocated_size, &dma_handle, GFP_KERNEL);
+  if (kalloc_memory == NULL) {
+    printk (KERN_INFO "alloc coherent failed%p\n",kalloc_memory);
+    return -ENOMEM;
+  }
+
+  printk (KERN_INFO "alloc coherent %p\n",kalloc_memory);
+
+
+  // kmalloc returns "kernel logical addresses".
+  // __pa()          maps "kernel logical addresses" to "physical addresses".
+  // remap_pfn_range maps "physical addresses" to "user virtual addresses".
+  // kernel logical addresses are usually just physical addresses with an offset.
+  // Make the pages uncache-able. Otherwise, will run into consistency issues.
+  vma->vm_page_prot = pgprot_noncached(vma->vm_page_prot);
+  if (remap_pfn_range(vma, vma->vm_start,
+                      dma_handle >> PAGE_SHIFT,
+                      size,
+                      vma->vm_page_prot) < 0) {
+    return -EAGAIN;
+  }
+
+  printk (KERN_INFO "pg prot set \n");
+
+
+  info->vm_start = vma->vm_start;
+  info->size = allocated_size;
+  info->cpu_addr = kalloc_memory;
+  info->dma_handle = dma_handle;
+  kref_init(&info->ref);
+
+  vma->vm_ops = &aclsoc_vm_ops;
+  vma->vm_private_data = info;
+
+  return 0;
 }
+
+/* Free all DMA buffers here, just in case the user forgot some */
+void free_contiguous_memory(void) {
+
+  int iMapInfo;
+  for (iMapInfo = 0; iMapInfo < MAX_ADDR_MAP_ENTRIES; iMapInfo++) {
+    free_map_info(&(addr_map[iMapInfo]));
+  }
+}
+
+
 
 static struct file_operations cma_malloc_fileops = {
     .owner          =   THIS_MODULE,
-    .unlocked_ioctl =   cma_malloc_ioctl,
     .mmap           =   cma_malloc_mmap
 };
 
@@ -190,6 +153,7 @@ static struct miscdevice cma_malloc_miscdevice = {
     .mode            =   S_IRUGO | S_IWUGO,
 };
 
+
 static int __init cma_malloc_init(void){
     int ret;
     ret = misc_register(&cma_malloc_miscdevice);
@@ -197,15 +161,17 @@ static int __init cma_malloc_init(void){
         printk("Misc register failed: %d\n", ret);
     } else {
         dma_dev = cma_malloc_miscdevice.this_device;
-        dma_dev->coherent_dma_mask = DMA_BIT_MASK(32);
+        dma_dev->coherent_dma_mask = DMA_BIT_MASK(64);
         dma_dev->dma_mask = &dma_dev->coherent_dma_mask;
     }
+
     printk("CMA MALLOC started\n");
 
     return ret;
 }
 
 static void __exit cma_malloc_exit(void){
+    free_contiguous_memory();
     misc_deregister(&cma_malloc_miscdevice);
     printk("CMA MALLOC exit\n");
 }
@@ -214,6 +180,6 @@ module_init(cma_malloc_init);
 module_exit(cma_malloc_exit);
 
 MODULE_LICENSE("GPL");
-MODULE_AUTHOR("J. A. Dirks <jacko.dirks@gmail.com>");
+MODULE_AUTHOR("Dummy <dummy@dummy.com>");
 MODULE_DESCRIPTION("Provides a way to pass a chunk of CMA space to userspace, including its physical address");
 MODULE_VERSION("1.0");

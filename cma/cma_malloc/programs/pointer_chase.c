@@ -63,7 +63,6 @@ int **create_pointer_table(l_int length, l_int* indices)
     #ifdef USE_CMA
         uintptr_t phys_addr;
         table = malloc_contiguous(reqSize, &phys_addr);
-        printf("CMA physical address: %p\n", (void*) phys_addr);
     #else
         table = malloc(reqSize);
     #endif
@@ -133,8 +132,14 @@ int main(int argc, char *argv[])
         printf("Invalid iterations\n");
         exit(-1);
     }
-    
+ 
     printf("Running pointer chase with %ld pointers for %ld iterations:\n\n", length, iterations);
+
+    #ifdef USE_CMA
+        // Open CMA device
+        open_cma_device();
+    #endif
+
 
     // Create list of randomly shuffled indices
     l_int *indices = create_shuffled_indices(length);
@@ -170,6 +175,7 @@ int main(int argc, char *argv[])
             printf("Failed to free memory!\n");
             exit(EXIT_FAILURE);
         }
+        close_cma_device();
     #else
         free(table);
     #endif

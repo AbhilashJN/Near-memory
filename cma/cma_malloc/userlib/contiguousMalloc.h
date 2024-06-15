@@ -2,6 +2,12 @@
 #include <stdint.h>     // uintptr_t
 #include <stdint.h>     // uintptr_t
 #include <stdio.h>
+
+
+void open_cma_device(void);
+void close_cma_device(void);
+
+
 /**
  * @brief Tries to allocate a pyhiscally continuous piece of memory of size size
  * @param size The size you try to allocate (should be a multiple of the kernel page size)
@@ -19,20 +25,6 @@ int free_contiguous(void *const ptr);
 
 // Init CMA regions list to 0
 void init_cma_regions_list();
-
-// check if an existing CMA region can be reused, else allocate new one.
-/**
- * @brief Tries to allocate a pyhiscally continuous piece of memory of size size
- * @param size The size you try to allocate (should be a multiple of the kernel page size)
- * @param phys_addr The physical address of the allocated area is defined here
- * @return A userspace pointer to the allocated area
- *
- * @warning There is no automatic cleanup
- */
-void *reuse_malloc_contiguous(const size_t size, uintptr_t *const phys_addr);
-
-// mark CMA region as available for reuse.
-int reuse_free_contiguous(void *const ptr);
 
 void free_all_cmas();
 

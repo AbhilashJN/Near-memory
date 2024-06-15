@@ -106,7 +106,7 @@ verify_bfs_tree (int64_t *bfs_tree_in, int64_t max_bfsvtx,
   /*************/
 #ifdef USE_CMA
   uintptr_t phys;
-  seen_edge = reuse_malloc_contiguous(2 * (nv) * sizeof(*seen_edge), &phys);
+  seen_edge = malloc_contiguous(2 * (nv) * sizeof(*seen_edge), &phys);
 #else
   seen_edge = xmalloc_large(2 * (nv) * sizeof(*seen_edge));
 #endif
@@ -196,7 +196,7 @@ verify_bfs_tree (int64_t *bfs_tree_in, int64_t max_bfsvtx,
 	 // SWITCH TO CONTIG FREE
 	 /*********/
     #ifdef USE_CMA
-	 reuse_free_contiguous(seen_edge);
+	 free_contiguous(seen_edge);
 #else
 	  xfree_large(seen_edge);
 	#endif

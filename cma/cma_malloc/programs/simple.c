@@ -27,9 +27,9 @@ int main(int argc, char* argv[] ){
 
 
 #ifdef USE_CMA
+    open_cma_device();
     uintptr_t phys_addr;
     userspace = malloc_contiguous(reqSize, &phys_addr);
-    printf("CMA Physical address: %p\n", (void*)phys_addr);
 #else
     userspace = malloc(reqSize);
 #endif
@@ -61,6 +61,7 @@ int main(int argc, char* argv[] ){
         printf("Failed to free memory!\n");
         exit(EXIT_FAILURE);
     }
+    close_cma_device();
 #else
     free(userspace);
 #endif
