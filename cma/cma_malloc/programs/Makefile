@@ -8,7 +8,7 @@ endif
 
 
 all:
-	make clean && make simple && make pointer_chase
+	make clean && make simple && make pointer_chase && make shared_mem
 
 
 simple:
@@ -16,8 +16,12 @@ simple:
 
 
 pointer_chase:
-	gcc $(DEF_FLAGS) -I ../ -o pointer_chase pointer_chase.c ../userlib/contiguousMalloc.c
+	gcc $(DEF_FLAGS)  -o pointer_chase pointer_chase.c ../userlib/contiguousMalloc.c
+
+
+shared_mem:
+	gcc $(DEF_FLAGS) -o shared_mem shared_mem.c ../userlib/contiguousMalloc.c
 
 
 clean:
-	rm -rf simple pointer_chase 
+	rm -rf simple pointer_chase shared_mem
