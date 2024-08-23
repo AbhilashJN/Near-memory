@@ -1,4 +1,5 @@
 #!/bin/bash
+
 set -x
 DBHOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 THREAD=4
@@ -13,7 +14,7 @@ RESULTFILE=""
 
 DBDIR=$DBHOME/DATA
 RESULTDIR=$DBHOME/OUTPUT
-FILECOUNT=1200
+FILECOUNT=$1 #1200
 
 let gen_data=$1
 
@@ -21,9 +22,9 @@ mkdir -p $DBDIR
 mkdir -p $RESULTDIR
 mkdir -p $RESULTS
 
-FILESIZE=4000
+FILESIZE=$2 #4000
 #declare -a thread_arr=("4" "8" "16" "32")
-declare -a thread_arr=("16")
+declare -a thread_arr=("$3") #16
 #Number of files to compress
 declare -a workload_arr=("$FILECOUNT")
 # Size of each file in KB
