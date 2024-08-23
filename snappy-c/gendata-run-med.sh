@@ -13,7 +13,7 @@ RESULTFILE=""
 
 DBDIR=$DBHOME/DATA
 RESULTDIR=$DBHOME/OUTPUT
-FILECOUNT=200
+FILECOUNT=1200
 
 let gen_data=$1
 
@@ -21,14 +21,14 @@ mkdir -p $DBDIR
 mkdir -p $RESULTDIR
 mkdir -p $RESULTS
 
-FILESIZE=1400
+FILESIZE=4000
 #declare -a thread_arr=("4" "8" "16" "32")
 declare -a thread_arr=("32")
 #Number of files to compress
-declare -a workload_arr=("100")
+declare -a workload_arr=("1200")
 # Size of each file in KB
 #declare -a filesize_arr=("60000" "80000"  "100000"  "120000"  "140000")
-declare -a filesize_arr=("1400")
+declare -a filesize_arr=("4000")
 
 FlushDisk()
 {
