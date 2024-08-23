@@ -1,6 +1,6 @@
 #!/bin/bash
 set -x
-DBHOME=$PWD
+DBHOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 THREAD=4
 WORKLOAD="snappy-threads"
 APPPREFIX="/usr/bin/time -v"
@@ -13,7 +13,7 @@ RESULTFILE=""
 
 DBDIR=$DBHOME/DATA
 RESULTDIR=$DBHOME/OUTPUT
-FILECOUNT=200
+FILECOUNT=1200
 
 let gen_data=$1
 
@@ -21,14 +21,14 @@ mkdir -p $DBDIR
 mkdir -p $RESULTDIR
 mkdir -p $RESULTS
 
-FILESIZE=1400
+FILESIZE=4000
 #declare -a thread_arr=("4" "8" "16" "32")
 declare -a thread_arr=("16")
 #Number of files to compress
-declare -a workload_arr=("200")
+declare -a workload_arr=("$FILECOUNT")
 # Size of each file in KB
 #declare -a filesize_arr=("60000" "80000"  "100000"  "120000"  "140000")
-declare -a filesize_arr=("1400")
+declare -a filesize_arr=("$FILESIZE")
 
 FlushDisk()
 {
@@ -90,7 +90,7 @@ COMPILE_AND_WRITE()
 	numfiles=$2
         threads=$3
 
-	COMPILE_SHAREDLIB
+	# COMPILE_SHAREDLIB
 
 	#Generate data
 	GENDATA $filesize $numfiles $threads
