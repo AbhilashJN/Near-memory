@@ -127,7 +127,7 @@ static char *ReadFromFile(int cntr, size_t *size, char *filename,
         
         // SWITCH TO CONTIG
         #ifdef USE_CMA
-                input = (char *)malloc_contiguous(fsize);
+                input = (char *)reuse_malloc_contiguous(fsize);
         #else
                 input = (char *)malloc(fsize);
         #endif
@@ -143,7 +143,7 @@ static char *ReadFromFile(int cntr, size_t *size, char *filename,
             #ifdef USE_CMA
                 // printf("err free input addr: %p\n", input);
 
-                free_contiguous(input, fsize);
+                reuse_free_contiguous(input);
             #else
                 free(input);
             #endif
@@ -278,7 +278,7 @@ static void CompressData(void *cntxt) {
                 strcat(fname, ".comp");
                 // SWITCH TO CONTIG
                 #ifdef USE_CMA
-                        output = (char *)malloc_contiguous(datasize * 2);
+                        output = (char *)reuse_malloc_contiguous(datasize * 2);
                 #else
                         output = (char *)malloc(datasize * 2);
                 #endif
@@ -301,7 +301,7 @@ static void CompressData(void *cntxt) {
                         #ifdef USE_CMA
                                 // printf("err3 free input addr: %p\n", input);
 
-                                free_contiguous(input, datasize);
+                                reuse_free_contiguous(input);
                         #else
                                 free(input);
                         #endif
@@ -321,7 +321,7 @@ static void CompressData(void *cntxt) {
                 if (output) {
                         #ifdef USE_CMA
                                 // printf("free output addr: %p\n", output);
-                                free_contiguous(output, datasize*2);
+                                reuse_free_contiguous(output);
                         #else
                                 free(output);
                         #endif
@@ -331,7 +331,7 @@ static void CompressData(void *cntxt) {
                 if (input) {
                         #ifdef USE_CMA
                                 // printf("free input addr: %p\n", input);
-                                free_contiguous(input, datasize);
+                                reuse_free_contiguous(input);
                         #else
                                 free(input);
                         #endif
@@ -456,7 +456,7 @@ int main(int argc, char **argv) {
 
         #ifdef USE_CMA
             open_cma_device();
-        //     init_cma_regions_list();
+            init_cma_regions_list();
         #endif
 
         P = 1;

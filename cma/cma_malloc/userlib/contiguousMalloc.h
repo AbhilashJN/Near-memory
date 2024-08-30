@@ -22,8 +22,16 @@ void* malloc_contiguous(const size_t size);
  */
 int free_contiguous(void *const ptr, size_t size);
 
+
+
+void *reuse_malloc_contiguous(const size_t size);
+
+int reuse_free_contiguous(void *const ptr);
+
+
+
 // Init CMA regions list to 0
-// void init_cma_regions_list();
+void init_cma_regions_list();
 
 // void free_all_cmas();
 

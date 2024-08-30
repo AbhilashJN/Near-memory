@@ -7,6 +7,8 @@
 #include <sys/ioctl.h>  // ioctl
 #include <sys/mman.h>   // mmap
 #include <stdint.h>     // uintptr_t
+#include<pthread.h>     // mutex
+
 
 // User include files
 #include "../shared/cma_malloc.h"
@@ -16,22 +18,25 @@
 #define PG_SIZE 4096
 #define MAX_NUM_CMA_REGIONS 1024
 
-// struct cma_region_struct cma_regions[MAX_NUM_CMA_REGIONS];
-// int cma_region_count = 0;
+pthread_mutex_t cma_regions_lock;
+
+
+struct cma_region_struct cma_regions[MAX_NUM_CMA_REGIONS];
+int cma_region_count = 0;
 int cma_fd = -1;
 
 
-// struct cma_region_struct *find_cma_region(uintptr_t ptr)
-// {
-//     for (int i = 0; i < cma_region_count; i++)
-//     {
-//         if (cma_regions[i].user_addr == ptr)
-//         {
-//             return &cma_regions[i];
-//         }
-//     }
-//     return NULL;
-// }
+struct cma_region_struct *find_cma_region(uintptr_t ptr)
+{
+    for (int i = 0; i < cma_region_count; i++)
+    {
+        if (cma_regions[i].user_addr == ptr)
+        {
+            return &cma_regions[i];
+        }
+    }
+    return NULL;
+}
 
 // size_t page_align_size(size_t size)
 // {
@@ -66,10 +71,12 @@ void *malloc_contiguous(const size_t size)
         return NULL;
     }
 
-    // cma_regions[cma_region_count].size = size;
-    // cma_regions[cma_region_count].user_addr = (uintptr_t)addr;
-    // cma_regions[cma_region_count].in_use = 1;
-    // cma_region_count++;
+    pthread_mutex_lock(&cma_regions_lock);
+    cma_regions[cma_region_count].size = size;
+    cma_regions[cma_region_count].user_addr = (uintptr_t)addr;
+    cma_regions[cma_region_count].in_use = 1;
+    cma_region_count++;
+    pthread_mutex_unlock(&cma_regions_lock);
 
     return addr;
 }
@@ -96,11 +103,46 @@ int free_contiguous(void *const ptr, size_t size)
 }
 
 
-// void init_cma_regions_list()
-// {
-//     printf("init cma list\n");
-//     memset(cma_regions, 0, sizeof(struct cma_region_struct) * MAX_NUM_CMA_REGIONS);
-// }
+
+void *reuse_malloc_contiguous(const size_t size)
+{
+
+    for (int i = 0; i < cma_region_count; i++)
+    {
+        if (cma_regions[i].size == size && cma_regions[i].in_use == 0)
+        {
+            DEBUG_PRINT("found region with size %u\n", size);
+            cma_regions[i].in_use = 1;
+            return cma_regions[i].user_addr;
+        }
+    }
+
+    return malloc_contiguous(size);
+}
+
+
+int reuse_free_contiguous(void *const ptr)
+{
+    pthread_mutex_lock(&cma_regions_lock);
+    struct cma_region_struct *req = find_cma_region(ptr);
+    if (req == NULL)
+    {
+        DEBUG_PRINT("Could not find CMA region at this address %d (%s)\n", errno, strerror(errno));
+        return -1;
+    }
+
+    DEBUG_PRINT("marking region with size %u as reusable\n", req->size);
+
+    req->in_use = 0;
+    pthread_mutex_unlock(&cma_regions_lock);
+}
+
+
+void init_cma_regions_list()
+{
+    printf("init cma list\n");
+    memset(cma_regions, 0, sizeof(struct cma_region_struct) * MAX_NUM_CMA_REGIONS);
+}
 
 // void free_all_cmas()
 // {
