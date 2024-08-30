@@ -10,8 +10,11 @@
 #include <asm/uaccess.h>            // access_ok
 #include <linux/list.h>             // The linked list
 #include "../shared/cma_malloc.h"
+// #define MAX_ADDR_MAP_ENTRIES (PAGE_SIZE/sizeof(struct addr_map_elem))
+#define MAX_ADDR_MAP_ENTRIES 4096
 
-#define MAX_ADDR_MAP_ENTRIES (PAGE_SIZE/sizeof(struct addr_map_elem))
+
+static DEFINE_MUTEX(allocationListLock);
 
 static struct device* dma_dev;
 
@@ -28,19 +31,27 @@ struct addr_map_elem addr_map[MAX_ADDR_MAP_ENTRIES];
 
 static void free_map_info (struct addr_map_elem *info)
 {
+  int retval;
+  retval = mutex_lock_interruptible(&allocationListLock);
+  if(unlikely(retval!=0)){
+    return;
+  }
+  
   if (info->vm_start != 0) {
-    ACL_DEBUG (KERN_DEBUG "free_map_info on vaddr %p, dma 0x%x\n", info->cpu_addr, info->dma_handle);
+    // ACL_DEBUG (KERN_DEBUG "free_map_info on vaddr %p, dma 0x%x\n", info->cpu_addr, info->dma_handle);
     dma_free_coherent(dma_dev,
             info->size,
             info->cpu_addr,
             info->dma_handle);
     memset (info, 0, sizeof(*info) * 1);
   }
+  mutex_unlock(&allocationListLock);
 }
 
 
 static void aclsoc_release_mmap_memory (struct kref *ref)
 {
+  // printk(KERN_INFO "release\n");
   struct addr_map_elem *info = container_of(ref, struct addr_map_elem, ref);
   free_map_info (info);
 }
@@ -57,6 +68,7 @@ static void aclsoc_vma_open (struct vm_area_struct *vma)
 
 static void aclsoc_vma_close (struct vm_area_struct *vma)
 {
+  
   struct addr_map_elem *info = vma->vm_private_data;
   kref_put(&info->ref, aclsoc_release_mmap_memory);
 }
@@ -75,34 +87,43 @@ static int cma_malloc_mmap(struct file* fptr, struct vm_area_struct* vma){
   void *kalloc_memory = NULL;
   dma_addr_t dma_handle;
   struct addr_map_elem *info = NULL;
+  int retval;
 
-  printk (KERN_INFO "mmap started\n");
+ 
+
+  //printk (KERN_INFO "mmap started\n");
   /* Make sure we have space to store this allocation */
+
+  retval = mutex_lock_interruptible(&allocationListLock);
+  if (unlikely(retval != 0)){
+    return retval;
+  }
+
   for (iMapInfo = 0; iMapInfo < MAX_ADDR_MAP_ENTRIES; iMapInfo++) {
     if (addr_map[iMapInfo].vm_start == 0) break;
   }
 
-  printk (KERN_INFO "found mapinfo slot\n");
+  // printk (KERN_INFO "found mapinfo slot %d\n", iMapInfo);
 
 
   if (iMapInfo == MAX_ADDR_MAP_ENTRIES) {
     printk (KERN_DEBUG "Out of addr_map buffers!\n");
+    mutex_unlock(&allocationListLock);
     return -ENOMEM;
   }
   info = &(addr_map[iMapInfo]);
 
-  printk (KERN_INFO "map info slot addr %p\n",info);
+  //printk (KERN_INFO "map info slot addr %p\n",info);
 
-  kalloc_memory = dma_alloc_coherent(dma_dev, allocated_size, &dma_handle, GFP_KERNEL);
+
+ kalloc_memory = dma_alloc_coherent(dma_dev, allocated_size, &dma_handle, GFP_KERNEL);
   if (kalloc_memory == NULL) {
-    printk (KERN_INFO "alloc coherent failed%p\n",kalloc_memory);
+    //printk (KERN_INFO "alloc coherent failed%p\n",kalloc_memory);
+    mutex_unlock(&allocationListLock);
     return -ENOMEM;
   }
 
-  printk (KERN_INFO "alloc coherent %p\n",kalloc_memory);
-
-
-  // kmalloc returns "kernel logical addresses".
+   // kmalloc returns "kernel logical addresses".
   // __pa()          maps "kernel logical addresses" to "physical addresses".
   // remap_pfn_range maps "physical addresses" to "user virtual addresses".
   // kernel logical addresses are usually just physical addresses with an offset.
@@ -112,10 +133,18 @@ static int cma_malloc_mmap(struct file* fptr, struct vm_area_struct* vma){
                       dma_handle >> PAGE_SHIFT,
                       size,
                       vma->vm_page_prot) < 0) {
+    mutex_unlock(&allocationListLock);
+    dma_free_coherent(dma_dev, allocated_size, kalloc_memory, dma_handle);
     return -EAGAIN;
   }
 
-  printk (KERN_INFO "pg prot set \n");
+
+  //printk (KERN_INFO "alloc coherent %p\n",kalloc_memory);
+
+
+ 
+
+  //printk (KERN_INFO "pg prot set \n");
 
 
   info->vm_start = vma->vm_start;
@@ -123,6 +152,8 @@ static int cma_malloc_mmap(struct file* fptr, struct vm_area_struct* vma){
   info->cpu_addr = kalloc_memory;
   info->dma_handle = dma_handle;
   kref_init(&info->ref);
+
+  mutex_unlock(&allocationListLock);
 
   vma->vm_ops = &aclsoc_vm_ops;
   vma->vm_private_data = info;

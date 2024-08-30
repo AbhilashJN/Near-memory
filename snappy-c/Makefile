@@ -46,7 +46,6 @@ scmd: scmd.o snappy.o map.o util.o
 CLEAN := scmd.o snappy.o scmd bench bench.o fuzzer.o fuzzer map.o verify.o \
 	 verify util.o sgverify sgverify.o snappy.html snappy.man libsnappyc.so.1 \
 	 snappy_test snappy_test_posix_cma snappy_test_offload snappy_test_posix gen_file gen_file_posix
-
 clean: 
 	rm -rf ${CLEAN}
 
@@ -100,11 +99,11 @@ libsnappyc.so.1: snappy.o thpool.o
 	$(CC) $(LDFLAGS) -shared -o $@ $^
 
 snappy_test_posix:
-	$(CC) $(LDFLAGS) snappy_test.c snappy.o thpool.o -o snappy_test_posix  -D_POSIX -D_USE_THREADING -lpthread
+	$(CC) -g $(LDFLAGS) snappy_test.c snappy.o thpool.o -o snappy_test_posix  -D_POSIX -D_USE_THREADING -lpthread
 	cp snappy_test_posix snappy
 
 snappy_test_posix_cma:
-	$(CC) $(LDFLAGS) -DUSE_CMA -DDBG_PRINT $(CONTIG_MALLOC_SOURCES) snappy_test.c snappy.o thpool.o -o snappy_test_posix_cma  -D_POSIX -D_USE_THREADING -lpthread
+	$(CC) -g $(LDFLAGS) -DUSE_CMA $(CONTIG_MALLOC_SOURCES) snappy_test.c snappy.o thpool.o -o snappy_test_posix_cma  -D_POSIX -D_USE_THREADING -lpthread
 	cp snappy_test_posix_cma snappy_cma
 
 
