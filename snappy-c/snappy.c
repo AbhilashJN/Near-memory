@@ -1577,12 +1577,10 @@ int snappy_init_env_sg(struct snappy_env *env, bool sg)
 
 	if (sg) {
 		env->scratch = vmalloc(kblock_size);
-		// env->scratch = mmap(NULL, kblock_size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
 		if (!env->scratch)
 			goto error;
 		env->scratch_output =
 			vmalloc(snappy_max_compressed_length(kblock_size));
-			// mmap(NULL, snappy_max_compressed_length(kblock_size), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
 		if (!env->scratch_output)
 			goto error;
 	}
@@ -1607,7 +1605,6 @@ int snappy_init_env(struct snappy_env *env)
 {
     clear_env(env);
 	env->hash_table = vmalloc(sizeof(u16) * kmax_hash_table_size);
-	// env->hash_table = mmap(NULL, sizeof(u16) * kmax_hash_table_size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
 	if (!env->hash_table)
 		return -ENOMEM;
 	return 0;

@@ -4,7 +4,7 @@ import csv
 # Define the arrays
 thread_arr = ["32"]
 workload_arr = ["100"]
-filesize_arr = ["1400"]
+filesize_arr = ["140000"]
 config_arr = ["Vanilla",  "OSonly", "CII", "CIPI_PERF"] 
 config_out_arr = ["APPonly", "OSonly", "CrossP[+fetchall+opt]" "CrossP[+predict+opt]"]
 membudget = ["10", "11", "12", "13", "14"]

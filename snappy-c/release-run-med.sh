@@ -25,7 +25,7 @@ declare -a thread_arr=("32")
 declare -a workload_arr=("100")
 # Size of each file in KB
 declare -a filesize_arr=("60000" "80000"  "100000"  "120000"  "140000")
-declare -a filesize_arr=("1400")
+declare -a filesize_arr=("140000")
 
 declare -a prefech_sz_arr=("1024" "512" "2048" "4096")
 declare -a prefech_thrd_arr=("1" "4" "8" "16")

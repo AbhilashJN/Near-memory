@@ -4,6 +4,10 @@
         "string_view": "c",
         "initializer_list": "c",
         "utility": "c",
-        "memory_resource": "c"
+        "memory_resource": "c",
+        "deque": "c",
+        "string": "c",
+        "unordered_map": "c",
+        "vector": "c"
     }
 }

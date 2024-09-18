@@ -1,12 +1,5 @@
 #CFLAGS ?= -Wall -O2 -DNDEBUG=1 -fPIC -D_USE_THREADING  -D_POSIX
 CFLAGS ?= -Wall -DNDEBUG=1 -fPIC -D_USE_THREADING  -D_POSIX
-
-
-CONTIG_MALLOC_SOURCES=../cma/cma_malloc/userlib/contiguousMalloc.c
-
-INCLUDE_DIRS = -I../dymstatic_lib/lib_files -I../dymstatic_lib/wrappers
-LIB_IN_DIR = ../dymstatic_lib/lib_files
-LIB_OUT_DIR = lib
 #CFLAGS ?= -Wall -g -O2 -DNDEBUG=1 -fPIC -mno-avx -mno-avx2 -mno-avx512f -mno-avx512cd -mno-sse4.2 -mno-sse4.1 -mno-sse2 -mno-ssse3
 
 # Remove -DSG=1 if you don't need scather-gather support
@@ -14,30 +7,13 @@ LIB_OUT_DIR = lib
 #CFLAGS += -m32
 #LDFLAGS += -m32
 LDFLAGS=-lpthread -lm #-lcrfslib
-
-LDPFLAGS = -L$(LIB_OUT_DIR) -lsh -lr -Wl,-rpath=$(LIB_OUT_DIR) -fPIC -lm # -fsanitize=address
-
 # just needs the kerneldoc script. if you don't have a kernel source
 # download it somewhere and point to it
 KDOC := /usr/src/linux/scripts/kernel-doc
 
-.PHONY: prepare
-prepare: $(LIB_OUT_DIR)/libr.a $(LIB_OUT_DIR)/libsh.so
-
-$(LIB_OUT_DIR)/libr.a: $(LIB_OUT_DIR)/libr.o $(LIB_OUT_DIR)/process_engine.o 
-	ar rcs $@ $^
-
-$(LIB_OUT_DIR)/libr.o: $(LIB_IN_DIR)/libr.c 
-	$(CC) -c $< -o $@
-
-$(LIB_OUT_DIR)/process_engine.o: $(LIB_IN_DIR)/process_engine.c 
-	$(CC) -c $< -o $@ -lnuma -lrt 
-
-$(LIB_OUT_DIR)/libsh.so: $(LIB_IN_DIR)/shlib.c
-	$(CC) -shared -o $@ $< -fPIC
 
 	 
-all: clean libsnappyc.so.1 snappy_test_posix snappy_test_posix_cma gen_file_posix prepare snappy_pim
+all: clean libsnappyc.so.1 snappy_test_posix gen_file_posix simple_snappy
 
 snappy.o: snappy.c compat.h snappy-int.h
 
@@ -45,7 +21,8 @@ scmd: scmd.o snappy.o map.o util.o
 
 CLEAN := scmd.o snappy.o scmd bench bench.o fuzzer.o fuzzer map.o verify.o \
 	 verify util.o sgverify sgverify.o snappy.html snappy.man libsnappyc.so.1 \
-	 snappy_test snappy_test_posix_cma snappy_test_offload snappy_test_posix gen_file gen_file_posix
+	 snappy_test snappy_test_offload snappy_test_posix gen_file gen_file_posix simple_snappy
+
 clean: 
 	rm -rf ${CLEAN}
 
@@ -99,16 +76,15 @@ libsnappyc.so.1: snappy.o thpool.o
 	$(CC) $(LDFLAGS) -shared -o $@ $^
 
 snappy_test_posix:
-	$(CC) -g $(LDFLAGS) snappy_test.c snappy.o thpool.o -o snappy_test_posix  -D_POSIX -D_USE_THREADING -lpthread
+	$(CC) $(LDFLAGS) snappy_test.c snappy.o thpool.o -o snappy_test_posix  -D_POSIX -D_USE_THREADING -lpthread
 	cp snappy_test_posix snappy
-
-snappy_test_posix_cma:
-	$(CC) -g $(LDFLAGS) -DUSE_CMA $(CONTIG_MALLOC_SOURCES) snappy_test.c snappy.o thpool.o -o snappy_test_posix_cma  -D_POSIX -D_USE_THREADING -lpthread
-	cp snappy_test_posix_cma snappy_cma
-
 
 snappy_test:
 	$(CC) $(LDFLAGS) snappy_test.c snappy.o thpool.o -lcrfslib -o snappy_test  -D_USE_THREADING -lpthread
+
+
+simple_snappy:
+	$(CC) $(LDFLAGS) simple_snappy.c snappy.o thpool.o -o simple_snappy  -D_POSIX -D_USE_THREADING -lpthread
 
 
 snappy_test_offload:
@@ -119,6 +95,3 @@ gen_file:
 
 gen_file_posix:
 	$(CC) gen_file.c -D_POSIX -lpthread -o gen_file_posix
-
-snappy_pim: prepare snappy_test.c $(LIB_IN_DIR)/process_engine.o
-	$(CC) $(LDFLAGS) $(INCLUDE_DIRS) snappy_test.c snappy.o thpool.o -g -o snappy_pim  -D_POSIX -D_USE_THREADING -D_NMP $(LDPFLAGS) -lpthread -lnuma -lrt

@@ -5,13 +5,11 @@
 #include <stddef.h>
 
 /* Only needed for compression. This preallocates the worst case */
-#ifndef _NMP
 struct snappy_env {
 	unsigned short *hash_table;
 	void *scratch;
 	void *scratch_output;
 };
-#endif
 
 struct iovec;
 int snappy_init_env(struct snappy_env *env);

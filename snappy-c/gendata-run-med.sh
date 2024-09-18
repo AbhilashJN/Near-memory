@@ -2,8 +2,6 @@
 
 set -x
 DBHOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-THREAD=4
-WORKLOAD="snappy-threads"
 APPPREFIX="/usr/bin/time -v"
 
 APP="snappy"
@@ -14,21 +12,32 @@ RESULTFILE=""
 
 DBDIR=$DBHOME/DATA
 RESULTDIR=$DBHOME/OUTPUT
-FILECOUNT=$1 #1200
 
-let gen_data=$1
+# Check if a configuration file is provided
+if [ -z "$1" ]; then
+    echo "Usage: $0 <config_file>"
+    exit 1
+fi
+
+CONFIG_FILE=$1
+
+# Load configuration from the provided .cfg file
+if [ -f "$CONFIG_FILE" ]; then
+    source "$CONFIG_FILE"
+else
+    echo "Configuration file '$CONFIG_FILE' not found!"
+    exit 1
+fi
 
 mkdir -p $DBDIR
 mkdir -p $RESULTDIR
 mkdir -p $RESULTS
 
-FILESIZE=$2 #4000
-#declare -a thread_arr=("4" "8" "16" "32")
-declare -a thread_arr=("$3") #16
-#Number of files to compress
+# Use the parameters from the configuration file
+let gen_data=$FILECOUNT
+
+declare -a thread_arr=("$THREADS")
 declare -a workload_arr=("$FILECOUNT")
-# Size of each file in KB
-#declare -a filesize_arr=("60000" "80000"  "100000"  "120000"  "140000")
 declare -a filesize_arr=("$FILESIZE")
 
 FlushDisk()
@@ -37,7 +46,6 @@ FlushDisk()
         sudo sh -c "sync"
         sudo sh -c "echo 3 > /proc/sys/vm/drop_caches"
         sudo sh -c "sync"
-        #sudo dmesg --clear
         sleep 2
 }
 
@@ -50,13 +58,10 @@ CLEAR_DATA()
         rm -rf $DBDIR/OUT*
 }
 
-
 GENDATA() {
-
         filesize=$1
-	numfiles=$2
+        numfiles=$2
         threads=$3
-
 
         let file_perthread=$numfiles/$threads
         echo $file_perthread
@@ -66,13 +71,12 @@ GENDATA() {
                 DIR=$DBDIR/$t
 
                 mkdir -p $DIR
-		cd $DIR
+                cd $DIR
                 echo $numfiles
-		cd $DBHOME
+                cd $DBHOME
                 $DBHOME/gen_file_posix $numfiles $filesize $DIR
         done
 }
-
 
 COMPILE_SHAREDLIB() {
         cd $PREDICT_LIB_DIR
@@ -82,48 +86,43 @@ COMPILE_SHAREDLIB() {
 
 COMPILE_AND_WRITE()
 {
-
         echo "..........BEGIN DATA GENERATION..............."
         export LD_PRELOAD=""
-	mkdir -p $RESULTS
+        mkdir -p $RESULTS
 
         filesize=$1
-	numfiles=$2
+        numfiles=$2
         threads=$3
 
-	# COMPILE_SHAREDLIB
-
-	#Generate data
-	GENDATA $filesize $numfiles $threads
-	sudo dmesg -c &> del.txt
-	rm del.txt
+        #Generate data
+        GENDATA $filesize $numfiles $threads
+        sudo dmesg -c &> del.txt
+        rm del.txt
 
         echo "..........END DATA GENERATION..............."
 }
 
-
 RUN() {
-	cd $DBHOME
-	
-	for WORKLOAD in "${workload_arr[@]}"
-	do
-		#FILESIZE represents file size in bytes
-		for FILESIZE in "${filesize_arr[@]}"
-		do
-			for THREAD in "${thread_arr[@]}"
-			do
-				PARAMS="$DBDIR $THREAD"
+        cd $DBHOME
 
-				if [ $gen_data -gt 0 ]
-				then
-				    echo "GENERATING NEW DATA"
-				    COMPILE_AND_WRITE $FILESIZE $WORKLOAD $THREAD
-				    exit
-				fi
-				FlushDisk
-				done
-			done
-		done
+        for WORKLOAD in "${workload_arr[@]}"
+        do
+                for FILESIZE in "${filesize_arr[@]}"
+                do
+                        for THREAD in "${thread_arr[@]}"
+                        do
+                                PARAMS="$DBDIR $THREAD"
+
+                                if [ $gen_data -gt 0 ]
+                                then
+                                    echo "GENERATING NEW DATA"
+                                    COMPILE_AND_WRITE $FILESIZE $WORKLOAD $THREAD
+                                    exit
+                                fi
+                                FlushDisk
+                        done
+                done
+        done
 }
 
 RUN

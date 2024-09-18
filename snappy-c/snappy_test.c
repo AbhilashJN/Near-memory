@@ -14,27 +14,6 @@
 #include "thpool.h"
 
 #include "snappy.h"
-#include "../cma/cma_malloc/userlib/contiguousMalloc.h"
-
-#ifdef _NMP
-        // #ifdef _USE_THREADING
-        //         static void CompressData(char *read_dir);
-        // #else
-        #include <stdatomic.h>
-        static void CompressData(void *cntxt);
-
-        // #endif
-        #include "wrap_snappy.h"
-#else
-        struct thrd_cntxt {
-            int id;
-        	struct snappy_env env;	
-        	char *in_path;
-        	char *out_path;
-        	size_t tot_input_bytes;
-        	size_t tot_output_bytes;
-        };
-#endif
 
 #ifdef _POSIX
 #define OUTPUT_DIR "output_dir/"
@@ -43,30 +22,10 @@
 #endif
 #define FILEPERM 0666
 
-#define DEFAULT_N 300000
-#define DEFAULT_P 1
-#define DEFAULT_P_SETUP 40
-#define DEFAULT_CHILD 1
-// #define NMTX (P * P)
-#define EDGEPROB 0.1
-
-//check how to use large malloc
-
-int n = 10;
-int p = 20;
-
-int N = DEFAULT_N;
-int P = DEFAULT_P;
-int CHILD = DEFAULT_CHILD;
-int P_setup = DEFAULT_P_SETUP;
-int NMTX;
-
 static int use_mmap;
 static int use_nvmalloc;
 
 char g_buf[4096];
-
-
 
 size_t g_tot_input_bytes = 0;
 size_t g_tot_output_bytes = 0;
@@ -77,7 +36,14 @@ int g_completed=0;
 
 threadpool workerpool = NULL;
 
-
+struct thrd_cntxt {
+    int id;
+	struct snappy_env env;	
+	char *in_path;
+	char *out_path;
+	size_t tot_input_bytes;
+	size_t tot_output_bytes;
+};
 struct thrd_cntxt *cntxt = NULL;
 
 
@@ -124,14 +90,8 @@ static char *ReadFromFile(int cntr, size_t *size, char *filename,
                 *size = 0;
                 return NULL;
         }
-        
-        // SWITCH TO CONTIG
-        #ifdef USE_CMA
-                input = (char *)reuse_malloc_contiguous(fsize);
-        #else
-                input = (char *)malloc(fsize);
-        #endif
 
+        input = (char *)malloc(fsize);
         bytes = 0;
         while(bytes < fsize){
         	bytes += fread(input+bytes, 1, fsize, fp);
@@ -139,15 +99,7 @@ static char *ReadFromFile(int cntr, size_t *size, char *filename,
         if(!bytes) {
         	fprintf(stdout, "invalid input data %s", filearr);
             *size = 0;
-
-            #ifdef USE_CMA
-                // printf("err free input addr: %p\n", input);
-
-                reuse_free_contiguous(input);
-            #else
-                free(input);
-            #endif
-
+            free(input);
             input = NULL;
             return NULL;
         }
@@ -165,40 +117,24 @@ struct timeval start_io, end_io;
 
 void WritetoFile(char *str, char *filename, size_t len) {
         FILE *fp = fopen(filename, "wb");
-       
         if (fp == NULL) {
                 perror(filename);
                 exit(1);
         }
-        // printf("file name is %s\n", str);
-        // printf("size is %d\n", len);
         int ret = fwrite(str, len, 1, fp);
-        //  exit(0);
         if (ret != 1) {
                 perror("fwrite");
-                // exit(1);
-                fclose(fp); // Close the file before exiting on error
-                exit(EXIT_FAILURE);
+                exit(1);
         }
-        
         fclose(fp);
 }
 
-/*
-// struct thrd_cntxt {
-//     int id;
-// 	struct snappy_env env;	
-// 	char *in_path;
-// 	char *out_path;
-// 	size_t tot_input_bytes;
-// 	size_t tot_output_bytes;
-// };
-*/
-// #ifndef _USE_THREADING
-// static void CompressData(char *read_dir) {
-// #else
+
+#ifndef _USE_THREADING
+static void CompressData(char *read_dir) {
+#else
 static void CompressData(void *cntxt) {
-// #endif
+#endif
 
     int cntr = 0;
     FILE *fp;
@@ -218,12 +154,6 @@ static void CompressData(void *cntxt) {
 
 	local_env = thrdcntxt->env;
 	strcpy(output_dir, thrdcntxt->out_path);
-
-#ifdef _DEBUG
-        printf("thread in_path is %s\n", thrdcntxt->in_path);
-        printf("thread out_path is %s\n", thrdcntxt->out_path);
-#endif
-
 #else
         /* Create output dir for compressed files */
         mkdir(OUTPUT_DIR, 0755);
@@ -235,12 +165,11 @@ static void CompressData(void *cntxt) {
         assert(mydir);
         entry = readdir(mydir);
         assert(entry);
-        
+
         /*
          * if snappy compression environment variable is not set,
          * then initialize it.
          */
-
         while ((entry = readdir(mydir)) != NULL) {
                 char *output = NULL;
                 char *input = NULL;
@@ -250,6 +179,7 @@ static void CompressData(void *cntxt) {
                 if (entry->d_type == DT_DIR) 
                 	//goto next;
                 	continue;
+
                 if (strlen(entry->d_name) < 4) 
                 	//goto next;
                 	continue;
@@ -263,7 +193,6 @@ static void CompressData(void *cntxt) {
 #else
                 input = ReadFromFile_Devfs(cntr, &datasize, entry->d_name, read_dir);
 #endif
-                // printf("input addr: %p\n", input);
                 if (!input) {
                         fprintf(stdout,"failed %s \n",entry->d_name);
                         continue;
@@ -276,75 +205,47 @@ static void CompressData(void *cntxt) {
                 strcpy(fname, (char *)output_dir);
                 strcat(fname, entry->d_name);
                 strcat(fname, ".comp");
-                // SWITCH TO CONTIG
-                #ifdef USE_CMA
-                        output = (char *)reuse_malloc_contiguous(datasize * 2);
-                #else
-                        output = (char *)malloc(datasize * 2);
-                #endif
+                output = (char *)malloc(datasize * 2);
                 assert(output);
-                // printf("output addr: %p\n", output);
 
                 g_tot_input_bytes += datasize;
-                // printf("size is %d\n", g_tot_input_bytes);
 #ifdef _USE_THREADING
                 thrdcntxt->tot_input_bytes += datasize;
 #endif
-                
                 if (snappy_compress(&local_env, (const char *)input, datasize, output, &outsz) != 0) {
                         printf("compress failed\n");
                 }
-                
-                
                 if (!use_mmap && !use_nvmalloc) {
                     if (input) {
-                        #ifdef USE_CMA
-                                // printf("err3 free input addr: %p\n", input);
-
-                                reuse_free_contiguous(input);
-                        #else
-                                free(input);
-                        #endif
+                    	free(input);
                         input = NULL;
                     }
                 }
                 g_tot_output_bytes += outsz;
+
 #ifdef _USE_THREADING
                 thrdcntxt->tot_output_bytes += outsz;
 #endif
-// exit(0);
 		/*Writes to output file and compresses data*/
                 if (output && outsz && entry) {
                         WritetoFile(output, fname, outsz);
                 }
-// exit(0);
+
                 if (output) {
-                        #ifdef USE_CMA
-                                // printf("free output addr: %p\n", output);
-                                reuse_free_contiguous(output);
-                        #else
-                                free(output);
-                        #endif
+                       free(output);
                        output = NULL;
                 }
 
                 if (input) {
-                        #ifdef USE_CMA
-                                // printf("free input addr: %p\n", input);
-                                reuse_free_contiguous(input);
-                        #else
-                                free(input);
-                        #endif
+                       free(input);
                        input = NULL;
                 }
-
 #ifdef _ENABLE_TIMER
                 gettimeofday(&end_t, NULL);
                 compress_time += simulation_time(start_t, end_t);
 #endif
         }
 	g_completed++;
-        // printf("here\n");
 }
 
 
@@ -405,24 +306,20 @@ void thread_perform_compress(char *str, int numthreads) {
 
 		int pathlen=0;
 		generate_path(&cntxt[tdx], str, tdx+1);
-                cntxt[tdx].id = tdx;
+        cntxt[tdx].id = tdx;
 
-                if (snappy_init_env(&cntxt[tdx].env)) {
-                        printf("failed to init snappy environment\n");
-                        return; 
-                }
+	    if (snappy_init_env(&cntxt[tdx].env)) {
+	    	printf("failed to init snappy environment\n");
+            return;
+        }
 	}
 
     gettimeofday(&start, NULL);
 
 
 	for (tdx=0; tdx < numthreads; tdx++) {
-                #ifdef _NMP
-		thpool_add_work(workerpool, CompressData_pim, (void*)&cntxt[tdx]);
-                #else
 		thpool_add_work(workerpool, CompressData, (void*)&cntxt[tdx]);
-                #endif
-        }
+	}
 	thpool_wait(workerpool);
 
 	g_tot_input_bytes = 0;
@@ -453,31 +350,7 @@ int main(int argc, char **argv) {
         if (argc > 3) {
                 return 0;
         }
-
-        #ifdef USE_CMA
-            open_cma_device();
-            init_cma_regions_list();
-        #endif
-
-        P = 1;
-        CHILD = 1;
-        #ifdef _NMP
-        setup_shared_memory();
-        // initialize_package_status(0, CHILD);
-
-        // print_package_table_status();
-        assert(startEngine(p));
-        #endif
-
         thread_perform_compress(argv[1], atoi(argv[2]));
-        #ifdef _NMP
-        assert(stopEngine(p));
-        #endif
-
-        #ifdef USE_CMA
-                // free_all_cmas();
-                close_cma_device();
-        #endif
 
         return 0;
 }
