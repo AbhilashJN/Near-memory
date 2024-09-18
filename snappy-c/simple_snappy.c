@@ -12,6 +12,7 @@
 #include <sys/time.h>
 #include <pthread.h> 
 #include <ctype.h>
+#include <unistd.h>
 #include "thpool.h"
 #include "snappy.h"
 #include "../cma/cma_malloc/userlib/contiguousMalloc.h"
@@ -32,7 +33,6 @@ struct thread_ctx {
         char *in_path;	
         int numfiles;
         struct file_in_mem *input_files;
-        struct file_in_mem *output_files;
         size_t tot_input_bytes;
         size_t tot_output_bytes;
 };
@@ -56,7 +56,6 @@ struct thread_ctx *init_thread_contexts(char *input_dir, int numthreads, int num
                 thread_ctxs[tid].id = tid;
                 thread_ctxs[tid].numfiles = numfiles;
                 thread_ctxs[tid].input_files = malloc(sizeof(struct file_in_mem) * numfiles);
-                thread_ctxs[tid].output_files = malloc(sizeof(struct file_in_mem) * numfiles);
                 thread_ctxs[tid].in_path = malloc(1024);
                 strcpy(thread_ctxs[tid].in_path, input_dir);
                 strcat(thread_ctxs[tid].in_path, "/");
@@ -70,6 +69,9 @@ struct thread_ctx *init_thread_contexts(char *input_dir, int numthreads, int num
                 }
         }
 
+
+        printf("ctxs initialized\n");
+
         return thread_ctxs;
 }
 
@@ -82,23 +84,28 @@ int read_one_file(char *file_path, struct file_in_mem *input_file){
         int fd = fileno(fp);
         fstat(fd, &finfo);
 
+        char *buffer = NULL;
 
-        char *buffer = malloc(finfo.st_size);
+        #ifdef USE_CMA
+        buffer = malloc_contiguous(finfo.st_size);
+        #else
+        buffer = malloc(finfo.st_size);
+        #endif
+        
+
         if(!buffer){
                 printf("Failed to malloc to read file %s\n",file_path);
                 exit(0);  
         }
 
-
         int read = fread(buffer, sizeof(char), finfo.st_size, fp);
         if(read != finfo.st_size){
-                printf("Failed to read file %s\n",file_path);
+                printf("Failed to read file %s read:%d size:%d\n",file_path,read,finfo.st_size);
                 exit(0);
         }
 
         input_file->buf = buffer;
         input_file->size = finfo.st_size;
-
         return 0;
 }
 
@@ -107,11 +114,12 @@ int thread_read_files(struct thread_ctx *ctx){
         DIR *mydir = opendir(ctx->in_path);
         struct dirent *entry = NULL;
         assert(mydir);
-        entry = readdir(mydir);
-        assert(entry);
         int file_idx = 0;
 
-        while ((entry = readdir(mydir)) != NULL) {
+        while (file_idx < ctx->numfiles) {
+                entry = readdir(mydir);
+                assert(entry);
+
                 char *output = NULL;
                 char *input = NULL;
                 char fname[1024];
@@ -137,7 +145,6 @@ int thread_read_files(struct thread_ctx *ctx){
 
 
 void read_all_files(char *input_dir, int numthreads, int numfiles, struct thread_ctx *thread_ctxs){
-        // initialize reader worker thread pool.
         threadpool workerpool = thpool_init(numthreads);
         if(!workerpool){
         printf("%s:FAILED creating thpool with %d threads\n", __func__, numthreads);
@@ -146,29 +153,6 @@ void read_all_files(char *input_dir, int numthreads, int numfiles, struct thread
         else{
                 fprintf(stderr, "Created %d bg_threads\n", numthreads);
         }
-
-        // initialize contexts for each thread.
-        for(int tid = 0; tid< numthreads; tid++){
-                thread_ctxs[tid].id = tid;
-                thread_ctxs[tid].numfiles = numfiles;
-                thread_ctxs[tid].input_files = malloc(sizeof(struct file_in_mem) * numfiles);
-                thread_ctxs[tid].output_files = malloc(sizeof(struct file_in_mem) * numfiles);
-                thread_ctxs[tid].in_path = malloc(1024);
-
-                bzero(thread_ctxs[tid].in_path,1024);
-                strcpy(thread_ctxs[tid].in_path, input_dir);
-                strcat(thread_ctxs[tid].in_path, "/");
-
-                int pathlen = strlen(thread_ctxs[tid].in_path);
-                sprintf((&thread_ctxs[tid])->in_path+pathlen,"%d",tid+1);
-
-                if (snappy_init_env(&thread_ctxs[tid].env)) {
-	    	        printf("failed to init snappy environment\n");
-                        return;
-                }
-        }
-
-        printf("ctxs initialized\n");
 
         for(int tid = 0; tid< numthreads; tid++){
                 thpool_add_work(workerpool, thread_read_files, (void*)&thread_ctxs[tid]);
@@ -189,21 +173,42 @@ int thread_compress_files(struct thread_ctx *ctx){
                 g_tot_input_bytes += file.size;
                 size_t outsz = 0;
 
-                char *output = malloc(file.size);
+                char *output = NULL;
+
+                #ifdef USE_CMA
+                output = malloc_contiguous(file.size);
+                #else
+                output = malloc(file.size);
+                #endif
+
                 if(!output){
                         printf("failed to malloc for output\n");
                         return -1;
                 }
 
+                memset(output,1,file.size);
+                memset(output,0,file.size);
+
+
+                struct timeval start, end;
+                gettimeofday(&start, NULL);
                 if (snappy_compress(&ctx->env, (const char *)file.buf, file.size, output, &outsz) != 0) {
                         printf("compress failed\n");
                 }
+                gettimeofday(&end, NULL);
 
                 g_tot_output_bytes += outsz;
                 ctx->tot_output_bytes = outsz;
+                compress_time += simulation_time(start,end);
 
+                #ifdef USE_CMA
+                free_contiguous(file.buf, file.size);
+                free_contiguous(output, outsz);
+                #else
                 free(file.buf);
                 free(output);
+                #endif
+
                 file.buf = NULL;
                 output = NULL;
 
@@ -232,6 +237,7 @@ int compress_all_files(int numthreads, int numfiles, struct thread_ctx *thread_c
         gettimeofday(&end, NULL);
         double sec = simulation_time(start, end);
         printf("Total time: %.2lf s\n", sec);
+        fprintf(stdout, "Total compress time: %.2lf s\n", compress_time);
         printf("Average throughput: %.2lf MB/s\n",
            g_tot_input_bytes/ sec / 1024 / 1024);
 
@@ -253,16 +259,28 @@ int main(int argc, char **argv) {
         }
 
         char *input_dir = argv[1];
-        int num_threads = atoi(argv[2]);
-        int num_files = atoi(argv[3]);
+        int num_files = atoi(argv[2]);
+        int num_threads = atoi(argv[3]);
 
  
         
         struct thread_ctx *thread_ctxs = init_thread_contexts(input_dir, num_threads, num_files);
+        thread_ctxs = init_thread_contexts(input_dir, num_threads, num_files);
+
+        #ifdef USE_CMA
+        open_cma_device();
+        init_cma_regions_list();
+        #endif
+
 
         read_all_files(input_dir, num_threads, num_files, thread_ctxs);
+        // printf("files in memory\n");
 
         compress_all_files(num_threads,num_files,thread_ctxs);
+
+        #ifdef USE_CMA
+        close_cma_device();
+        #endif
 
         return 0;
 }

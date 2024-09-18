@@ -12,8 +12,11 @@ LDFLAGS=-lpthread -lm #-lcrfslib
 KDOC := /usr/src/linux/scripts/kernel-doc
 
 
+CONTIG_MALLOC_SOURCES=../cma/cma_malloc/userlib/contiguousMalloc.c
+
+
 	 
-all: clean libsnappyc.so.1 snappy_test_posix gen_file_posix simple_snappy
+all: clean libsnappyc.so.1 snappy_test_posix gen_file_posix simple_snappy simple_snappy_cma
 
 snappy.o: snappy.c compat.h snappy-int.h
 
@@ -21,7 +24,7 @@ scmd: scmd.o snappy.o map.o util.o
 
 CLEAN := scmd.o snappy.o scmd bench bench.o fuzzer.o fuzzer map.o verify.o \
 	 verify util.o sgverify sgverify.o snappy.html snappy.man libsnappyc.so.1 \
-	 snappy_test snappy_test_offload snappy_test_posix gen_file gen_file_posix simple_snappy
+	 snappy_test snappy_test_offload snappy_test_posix gen_file gen_file_posix simple_snappy simple_snappy_cma
 
 clean: 
 	rm -rf ${CLEAN}
@@ -85,6 +88,10 @@ snappy_test:
 
 simple_snappy:
 	$(CC) $(LDFLAGS) simple_snappy.c snappy.o thpool.o -o simple_snappy  -D_POSIX -D_USE_THREADING -lpthread
+
+
+simple_snappy_cma:
+	$(CC) $(LDFLAGS) -DUSE_CMA $(CONTIG_MALLOC_SOURCES) simple_snappy.c snappy.o thpool.o -o simple_snappy_cma  -D_POSIX -D_USE_THREADING -lpthread
 
 
 snappy_test_offload:
