@@ -186,8 +186,8 @@ int thread_compress_files(struct thread_ctx *ctx){
                         return -1;
                 }
 
-                memset(output,1,file.size);
-                memset(output,0,file.size);
+                // memset(output,1,file.size);
+                // memset(output,0,file.size);
 
 
                 struct timeval start, end;
@@ -236,8 +236,8 @@ int compress_all_files(int numthreads, int numfiles, struct thread_ctx *thread_c
         
         gettimeofday(&end, NULL);
         double sec = simulation_time(start, end);
-        printf("Total time: %.2lf s\n", sec);
-        fprintf(stdout, "Total compress time: %.2lf s\n", compress_time);
+        printf("Total time for output buf allocation + compress: %.2lf s\n", sec);
+        fprintf(stdout, "Total time for compress: %.2lf s\n", compress_time);
         printf("Average throughput: %.2lf MB/s\n",
            g_tot_input_bytes/ sec / 1024 / 1024);
 
@@ -272,11 +272,15 @@ int main(int argc, char **argv) {
         init_cma_regions_list();
         #endif
 
+        struct timeval start, end;
+        gettimeofday(&start, NULL);
 
         read_all_files(input_dir, num_threads, num_files, thread_ctxs);
-        // printf("files in memory\n");
-
         compress_all_files(num_threads,num_files,thread_ctxs);
+
+        gettimeofday(&end, NULL);
+        double sec = simulation_time(start, end);
+        printf("Total time for read+compress: %.2lf s\n", sec);
 
         #ifdef USE_CMA
         close_cma_device();

@@ -87,11 +87,11 @@ snappy_test:
 
 
 simple_snappy:
-	$(CC) $(LDFLAGS) simple_snappy.c snappy.o thpool.o -o simple_snappy  -D_POSIX -D_USE_THREADING -lpthread
+	$(CC) $(LDFLAGS) -g simple_snappy.c snappy.o thpool.o -o simple_snappy  -D_POSIX -D_USE_THREADING -lpthread
 
 
 simple_snappy_cma:
-	$(CC) $(LDFLAGS) -DUSE_CMA $(CONTIG_MALLOC_SOURCES) simple_snappy.c snappy.o thpool.o -o simple_snappy_cma  -D_POSIX -D_USE_THREADING -lpthread
+	$(CC) $(LDFLAGS) -g -DUSE_CMA $(CONTIG_MALLOC_SOURCES) simple_snappy.c snappy.o thpool.o -o simple_snappy_cma  -D_POSIX -D_USE_THREADING -lpthread
 
 
 snappy_test_offload:
