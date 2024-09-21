@@ -30,6 +30,14 @@
 ## CMA Setup
 Follow steps 1 - 13 in ./cma/README.md to make CMA ready for use.
 
+## Ensure, CMA driver is loaded
+```
+cd cma/cma_malloc
+cd module
+make
+make install
+```
+
 ## Execution Instructions
 
 ### Running Snappy
