@@ -81,6 +81,11 @@ int read_one_file(char *file_path, struct file_in_mem *input_file){
         struct stat finfo;
 
         FILE *fp = fopen(file_path, "r");
+	if(!fp) {
+		fprintf(stderr, "cannot open file %s\n", file_path);
+		return -1;
+	}
+
         int fd = fileno(fp);
         fstat(fd, &finfo);
 
@@ -106,6 +111,9 @@ int read_one_file(char *file_path, struct file_in_mem *input_file){
 
         input_file->buf = buffer;
         input_file->size = finfo.st_size;
+
+	//FIX:Close the file?
+	fclose(fp);
         return 0;
 }
 
@@ -138,8 +146,12 @@ int thread_read_files(struct thread_ctx *ctx){
 
                 ctx->input_files[file_idx].buf = NULL;
                 ctx->input_files[file_idx].size = 0;
-                read_one_file(filepath, &ctx->input_files[file_idx]);
-                file_idx++;
+
+                if(read_one_file(filepath, &ctx->input_files[file_idx]) == 0)
+                	file_idx++;
+
+		//FIX: Free after malloc?
+		free(filepath);
         }
 }
 
@@ -262,8 +274,6 @@ int main(int argc, char **argv) {
         int num_files = atoi(argv[2]);
         int num_threads = atoi(argv[3]);
 
- 
-        
         struct thread_ctx *thread_ctxs = init_thread_contexts(input_dir, num_threads, num_files);
         thread_ctxs = init_thread_contexts(input_dir, num_threads, num_files);
 
