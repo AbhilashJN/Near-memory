@@ -32,6 +32,22 @@ Follow steps 1 - 13 in ./cma/README.md to make CMA ready for use.
 
 ## Execution Instructions
 
+### Running Snappy
+
+```
+cd snappy-c
+make all
+
+# create 384 files of 4096KB size each for 16 threads
+./gendata-run-med.sh 384 4096 16   
+
+# regular snappy
+./simple_snappy ./DATA #NUMFILES #NUMTHREADS
+
+#snappy with CMA
+./snappy_cma ./DATA #NUMFILES #NUMTHREADS   
+```
+
 ### Test benchmarks
 
 Build the test programs:
