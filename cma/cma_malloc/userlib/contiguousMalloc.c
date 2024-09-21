@@ -16,7 +16,7 @@
 
 
 #define PG_SIZE 4096
-#define MAX_NUM_CMA_REGIONS 20000
+#define MAX_NUM_CMA_REGIONS 1024000
 
 pthread_mutex_t cma_regions_lock;
 

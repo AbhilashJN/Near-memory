@@ -61,8 +61,7 @@ int **create_pointer_table(l_int length, l_int* indices)
     int **table;
 
     #ifdef USE_CMA
-        uintptr_t phys_addr;
-        table = malloc_contiguous(reqSize, &phys_addr);
+        table = malloc_contiguous(reqSize);
     #else
         table = malloc(reqSize);
     #endif
@@ -170,7 +169,8 @@ int main(int argc, char *argv[])
 
     // cleanup
     #ifdef USE_CMA
-        if (free_contiguous(table) != 0)
+        l_int reqSize = sizeof(int*) * length;
+        if (free_contiguous(table, reqSize) != 0)
         {
             printf("Failed to free memory!\n");
             exit(EXIT_FAILURE);
