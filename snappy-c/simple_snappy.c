@@ -110,7 +110,8 @@ int read_one_file(char *file_path, struct file_in_mem *input_file){
         char *buffer = NULL;
 
         #ifdef USE_CMA
-        buffer = malloc_contiguous(finfo.st_size);
+        // buffer = malloc_contiguous(finfo.st_size);
+        buffer = reuse_malloc_contiguous(finfo.st_size);
         #else
         buffer = malloc(finfo.st_size);
         #endif
@@ -206,7 +207,8 @@ int thread_compress_files(struct thread_ctx *ctx){
                 char *output = NULL;
 
                 #ifdef USE_CMA
-                output = malloc_contiguous(file.size);
+                // output = malloc_contiguous(file.size);
+                output = reuse_malloc_contiguous(file.size);
                 #else
                 output = malloc(file.size);
                 #endif
@@ -233,8 +235,10 @@ int thread_compress_files(struct thread_ctx *ctx){
                 compress_time += simulation_time(start,end);
 
                 #ifdef USE_CMA
-                free_contiguous(file.buf, file.size);
-                free_contiguous(output, outsz);
+                // free_contiguous(file.buf, file.size);
+                // free_contiguous(output, outsz);
+                reuse_free_contiguous(file.buf);
+                reuse_free_contiguous(output);
                 #else
                 free(file.buf);
                 free(output);
@@ -315,7 +319,7 @@ int main(int argc, char **argv) {
 
 
         double sec = simulation_time(start, end);
-        printf("Total time for read+compress: %.2lf s\n\n\n", sec);
+        printf("Total time for read+compress: %.2lf s\n", sec);
 
 
         // clean up
