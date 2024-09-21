@@ -283,9 +283,11 @@ int main(int argc, char **argv) {
         #endif
 
         struct timeval start, end;
-        gettimeofday(&start, NULL);
 
         read_all_files(input_dir, num_threads, num_files, thread_ctxs);
+
+        gettimeofday(&start, NULL);
+
         compress_all_files(num_threads,num_files,thread_ctxs);
 
         gettimeofday(&end, NULL);
