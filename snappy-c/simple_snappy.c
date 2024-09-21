@@ -19,7 +19,6 @@
 
 size_t g_tot_input_bytes = 0;
 size_t g_tot_output_bytes = 0;
-double compress_time=0;
 
 struct file_in_mem{
         char *buf;
@@ -37,6 +36,16 @@ struct thread_ctx {
         size_t tot_output_bytes;
 };
 
+
+void print_usage(){
+        printf("\nUsage: simple_snappy <input_files_dir> <num_files_per_thread> <num_threads>\n\n");
+        printf("   - input_files_dir: directory which contains the test data files.\n");
+        printf("   - num_files_per_thread: number of files in each thread's directory\n");
+        printf("   - num_threads: number of threads to run\n");
+        printf("\n\n");
+        exit(-1);
+}
+
 double simulation_time(struct timeval start, struct timeval end) {
         double current_time;
         current_time = ((end.tv_sec + end.tv_usec * 1.0 / 1000000) -
@@ -49,7 +58,7 @@ struct thread_ctx *init_thread_contexts(char *input_dir, int numthreads, int num
         struct thread_ctx *thread_ctxs = malloc(sizeof(struct thread_ctx) * numthreads);
         if(!thread_ctxs) {
                 fprintf(stderr, "Thread context allocation failed \n");
-                return 0;
+                exit(-1);
         }
         
         for(int tid = 0; tid< numthreads; tid++){
@@ -65,7 +74,7 @@ struct thread_ctx *init_thread_contexts(char *input_dir, int numthreads, int num
 
                 if (snappy_init_env(&thread_ctxs[tid].env)) {
 	    	        printf("failed to init snappy environment\n");
-                        return;
+                        exit(-1);
                 }
         }
 
@@ -75,6 +84,15 @@ struct thread_ctx *init_thread_contexts(char *input_dir, int numthreads, int num
         return thread_ctxs;
 }
 
+
+void clean_up_thread_ctxs(struct thread_ctx *thread_ctxs, int numthreads){
+        for(int i=0; i< numthreads; i++){
+                free(thread_ctxs[i].input_files);
+                free(thread_ctxs[i].in_path);
+        }
+
+        free(thread_ctxs);
+}
 
 
 int read_one_file(char *file_path, struct file_in_mem *input_file){
@@ -100,13 +118,13 @@ int read_one_file(char *file_path, struct file_in_mem *input_file){
 
         if(!buffer){
                 printf("Failed to malloc to read file %s\n",file_path);
-                exit(0);  
+                exit(-1);  
         }
 
         int read = fread(buffer, sizeof(char), finfo.st_size, fp);
         if(read != finfo.st_size){
                 printf("Failed to read file %s read:%d size:%d\n",file_path,read,finfo.st_size);
-                exit(0);
+                exit(-1);
         }
 
         input_file->buf = buffer;
@@ -176,7 +194,7 @@ void read_all_files(char *input_dir, int numthreads, int numfiles, struct thread
 
 
 int thread_compress_files(struct thread_ctx *ctx){
-
+        double compress_time=0;
         for(int i=0; i < ctx->numfiles; i++){
                 
                 struct file_in_mem file = ctx->input_files[i];
@@ -203,6 +221,7 @@ int thread_compress_files(struct thread_ctx *ctx){
 
 
                 struct timeval start, end;
+
                 gettimeofday(&start, NULL);
                 if (snappy_compress(&ctx->env, (const char *)file.buf, file.size, output, &outsz) != 0) {
                         printf("compress failed\n");
@@ -225,6 +244,9 @@ int thread_compress_files(struct thread_ctx *ctx){
                 output = NULL;
 
         }
+        
+        fprintf(stdout, "Total time for compress: %.2lf s\n", compress_time);
+
 }
 
 int compress_all_files(int numthreads, int numfiles, struct thread_ctx *thread_ctxs){
@@ -238,6 +260,8 @@ int compress_all_files(int numthreads, int numfiles, struct thread_ctx *thread_c
         }
 
         struct timeval start, end;
+       
+        // start timer
         gettimeofday(&start, NULL);
 
 
@@ -246,51 +270,57 @@ int compress_all_files(int numthreads, int numfiles, struct thread_ctx *thread_c
         }
         thpool_wait(workerpool);
         
+        // stop timer
         gettimeofday(&end, NULL);
+
         double sec = simulation_time(start, end);
-        printf("Total time for output buf allocation + compress: %.2lf s\n", sec);
-        fprintf(stdout, "Total time for compress: %.2lf s\n", compress_time);
-        printf("Average throughput: %.2lf MB/s\n",
+        printf("\nAverage throughput: %.2lf MB/s\n",
            g_tot_input_bytes/ sec / 1024 / 1024);
 
-        fprintf(stdout, "tot input sz %zu outsz %zu\n", g_tot_input_bytes, g_tot_output_bytes);
-        
+        fprintf(stdout, "tot input sz %zu outsz %zu\n\n", g_tot_input_bytes, g_tot_output_bytes);
+        printf("Total time for output buf allocation + compress: %.2lf s\n", sec);
+
+
         thpool_destroy(workerpool);
 }
 
 
 
 int main(int argc, char **argv) {
-        if (argc < 4) {
-                fprintf(stdout, "enter directory and thread count to compress \n");
-                return 0;
-        }
-
-        if (argc > 4) {
-                return 0;
+        if (argc != 4) {
+                print_usage();
         }
 
         char *input_dir = argv[1];
         int num_files = atoi(argv[2]);
         int num_threads = atoi(argv[3]);
-
-        struct thread_ctx *thread_ctxs = init_thread_contexts(input_dir, num_threads, num_files);
-        thread_ctxs = init_thread_contexts(input_dir, num_threads, num_files);
+        struct timeval start, end;
 
         #ifdef USE_CMA
         open_cma_device();
         init_cma_regions_list();
         #endif
 
-        struct timeval start, end;
+
+        // Initialize thread contexts.
+        struct thread_ctx *thread_ctxs = init_thread_contexts(input_dir, num_threads, num_files);
+
+        // start timer
         gettimeofday(&start, NULL);
 
         read_all_files(input_dir, num_threads, num_files, thread_ctxs);
         compress_all_files(num_threads,num_files,thread_ctxs);
-
+        
+        // stop timer
         gettimeofday(&end, NULL);
+
+
         double sec = simulation_time(start, end);
-        printf("Total time for read+compress: %.2lf s\n", sec);
+        printf("Total time for read+compress: %.2lf s\n\n\n", sec);
+
+
+        // clean up
+        clean_up_thread_ctxs(thread_ctxs, num_threads);
 
         #ifdef USE_CMA
         close_cma_device();
