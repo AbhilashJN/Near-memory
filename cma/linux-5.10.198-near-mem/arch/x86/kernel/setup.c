@@ -1161,6 +1161,15 @@ void __init setup_arch(char **cmdline_p)
 	early_acpi_boot_init();
 
 	initmem_init();
+	pr_info("Trying to reserve custom area\n");
+	phys_addr_t custom_base = 58ULL << 30;
+	phys_addr_t custom_size = 4ULL << 30;
+	pr_info("Base: %pa, size: %pa\n", &custom_base, &custom_size);
+	if(memblock_reserve(custom_base,custom_size) < 0){
+		pr_info("failed to reserve custom area\n");
+	}else{
+		pr_info("succeeded reserving custom area\n");
+	}
 	dma_contiguous_reserve(max_pfn_mapped << PAGE_SHIFT);
 
 	if (boot_cpu_has(X86_FEATURE_GBPAGES))
