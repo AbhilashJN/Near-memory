@@ -1,0 +1,1 @@
+cmd_/users/ajn125/projects/Near-memory/resmem/module/resmem.mod := { echo  /users/ajn125/projects/Near-memory/resmem/module/resmem.o;  echo; } > /users/ajn125/projects/Near-memory/resmem/module/resmem.mod

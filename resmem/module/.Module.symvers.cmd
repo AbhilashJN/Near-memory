@@ -1,0 +1,1 @@
+cmd_/users/ajn125/projects/Near-memory/resmem/module/Module.symvers := sed 's/ko$$/o/' /users/ajn125/projects/Near-memory/resmem/module/modules.order | scripts/mod/modpost -m -a   -o /users/ajn125/projects/Near-memory/resmem/module/Module.symvers -e -i Module.symvers   -T -
