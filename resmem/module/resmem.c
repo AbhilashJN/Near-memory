@@ -15,7 +15,7 @@ static int __init hello_init(void)
 
     printk(KERN_INFO "hello module started.\n");
     
-    back_store_ptr = ioremap(MEMORY_MAP_ADDRS, MEMORY_MAP_SIZE);
+    back_store_ptr = memremap(MEMORY_MAP_ADDRS, MEMORY_MAP_SIZE, MEMREMAP_WB);
 
 
     printk(KERN_INFO "Let's map phys to virt.\n");
@@ -31,7 +31,10 @@ static int __init hello_init(void)
     // write value.
     *back_store_ptr = 0xdeadbeefdeaddeaf;
     printk(KERN_INFO "*back_store_ptr after write:%llx\n", *back_store_ptr);
+    *back_store_ptr = 0xdeadbeefdeafbeef;
 
+    memunmap(back_store_ptr);
+    
     return 0;
 }
 

@@ -27,7 +27,8 @@ static const struct modversion_info ____versions[]
 __used __section("__versions") = {
 	{ 0xaee2c2a1, "module_layout" },
 	{ 0x5b8239ca, "__x86_return_thunk" },
-	{ 0xde80cd09, "ioremap" },
+	{ 0x9e9fdd9d, "memunmap" },
+	{ 0x4d924f20, "memremap" },
 	{ 0xc5850110, "printk" },
 	{ 0xbdfb6dbb, "__fentry__" },
 };
@@ -35,4 +36,4 @@ __used __section("__versions") = {
 MODULE_INFO(depends, "");
 
 
-MODULE_INFO(srcversion, "D06B46942E31A6D449BF284");
+MODULE_INFO(srcversion, "53AAE1E41061436A6DBC6FB");
