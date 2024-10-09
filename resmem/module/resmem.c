@@ -62,10 +62,28 @@ static struct vm_operations_struct simple_nopage_vm_ops = {
 static int simple_nopage_mmap(struct file *filp, struct vm_area_struct *vma)
 {
     unsigned long offset = MEMORY_MAP_ADDRS;
+    unsigned long len = vma->vm_end - vma->vm_start;
+    unsigned long phys_pageframe = offset >> PAGE_SHIFT;
+
+    printk("mmapping size: %lu at addr %px\n",len, offset);
+
+    if (!pfn_valid(phys_pageframe)){
+        printk(KERN_INFO "pfn invalid\n");
+        return -EIO;
+    }
+
 
     vma->vm_flags |= VM_DONTEXPAND | VM_DONTDUMP;
+    // vma->vm_ops = &simple_nopage_vm_ops;
 
-    vma->vm_ops = &simple_nopage_vm_ops;
+    int ret;
+
+    ret = remap_pfn_range(vma, vma->vm_start, phys_pageframe, len, vma->vm_page_prot);
+    if (ret < 0) {
+        pr_err("could not map the address area\n");
+        return -EIO;
+    }
+
     return 0;
 }
 

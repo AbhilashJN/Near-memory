@@ -29,14 +29,15 @@ __used __section("__versions") = {
 	{ 0x4778c17f, "misc_deregister" },
 	{ 0x5ef24722, "misc_register" },
 	{ 0x97651e6c, "vmemmap_base" },
+	{ 0x856c0ff4, "remap_pfn_range" },
+	{ 0xc5850110, "printk" },
+	{ 0xbdfb6dbb, "__fentry__" },
+	{ 0x5b8239ca, "__x86_return_thunk" },
 	{ 0xa94a09bb, "mem_section" },
 	{ 0x152d2270, "boot_cpu_data" },
-	{ 0xc5850110, "printk" },
-	{ 0x5b8239ca, "__x86_return_thunk" },
-	{ 0xbdfb6dbb, "__fentry__" },
 };
 
 MODULE_INFO(depends, "");
 
 
-MODULE_INFO(srcversion, "8A75D68542F0892B8E80842");
+MODULE_INFO(srcversion, "FEFF3A000E31BE3C7DA4391");
