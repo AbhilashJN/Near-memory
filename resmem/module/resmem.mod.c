@@ -26,14 +26,17 @@ MODULE_INFO(retpoline, "Y");
 static const struct modversion_info ____versions[]
 __used __section("__versions") = {
 	{ 0xaee2c2a1, "module_layout" },
-	{ 0x5b8239ca, "__x86_return_thunk" },
-	{ 0x9e9fdd9d, "memunmap" },
-	{ 0x4d924f20, "memremap" },
+	{ 0x4778c17f, "misc_deregister" },
+	{ 0x5ef24722, "misc_register" },
+	{ 0x97651e6c, "vmemmap_base" },
+	{ 0xa94a09bb, "mem_section" },
+	{ 0x152d2270, "boot_cpu_data" },
 	{ 0xc5850110, "printk" },
+	{ 0x5b8239ca, "__x86_return_thunk" },
 	{ 0xbdfb6dbb, "__fentry__" },
 };
 
 MODULE_INFO(depends, "");
 
 
-MODULE_INFO(srcversion, "53AAE1E41061436A6DBC6FB");
+MODULE_INFO(srcversion, "12723892CA478A9FE6FA15D");

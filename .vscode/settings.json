@@ -8,6 +8,11 @@
         "deque": "c",
         "string": "c",
         "unordered_map": "c",
-        "vector": "c"
+        "vector": "c",
+        "module.h": "c",
+        "mm.h": "c",
+        "stdint.h": "c",
+        "fcntl.h": "c",
+        "mman.h": "c"
     }
 }
