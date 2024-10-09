@@ -13,6 +13,8 @@
         "mm.h": "c",
         "stdint.h": "c",
         "fcntl.h": "c",
-        "mman.h": "c"
+        "mman.h": "c",
+        "unistd.h": "c",
+        "ioctl.h": "c"
     }
 }

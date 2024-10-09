@@ -47,7 +47,7 @@ vm_fault_t simple_vma_fault(struct vm_fault *vmf)
     get_page(pageptr);
     vmf->page = pageptr;
 
-    printk(KERN_INFO "pg fault served pgnum %lu at %px for addr %px\n",physaddr,pageptr,vmf->address);
+    // printk(KERN_INFO "pg fault served pgnum %lu at %px for addr %px\n",physaddr,pageptr,vmf->address);
 
     return 0;
 }

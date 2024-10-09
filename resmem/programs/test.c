@@ -26,7 +26,7 @@ void close_resmem_device(){
 
 
 int main(){
-    unsigned long long size = 2ULL << 30;
+    unsigned long long size = 4ULL << 30;
 open_resmem_device();
     int *addr = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_PRIVATE, resmem_fd, 0);
     printf("virt addr %p\n",addr);
@@ -35,7 +35,17 @@ open_resmem_device();
         return -1;
     }
 
-    addr[0] = 1;
+    long long int num = size / sizeof(int);
+
+    for(int i=0;i<num;i+=1024){
+        addr[i] = 1;
+        addr[i+1] = 2;
+    }
+
+    for(int i=0;i<num;i+=1024*1024){
+        printf("%d: %d\n",i, addr[i]);
+        printf("%d: %d\n",i+1, addr[i+1]);
+    }
 
 
     if(addr>0){
