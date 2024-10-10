@@ -8,15 +8,14 @@
 
 #include <linux/io.h>		/* phys_to_virt */
 
-#define MEMORY_MAP_ADDRS    0x2680000000	    // From 54GB to 62GB
-#define MEMORY_MAP_ADDR_WRONG 0x0000000fbfc00000   // cma start region
-#define MEMORY_MAP_SIZE	    0x100000000	    // 4GB
-#define MEMORY_MAP_SIZE_WRONG	    0x140000000	    // 4GB
+#define MEMORY_MAP_ADDRS    0x2680000000	    // From 154GB 
+
 
 #define RESMEM_MAGIC 0xBB
 #define RESMEM_DEVICE_FILENAME "resmem_device"
 #define RESMEM_DEVICE_COMPLETE_FILENAME "/dev/"RESMEM_DEVICE_FILENAME
 
+int first=0;
 
 static void aclsoc_vma_open (struct vm_area_struct *vma)
 {
@@ -29,6 +28,23 @@ static void aclsoc_vma_close (struct vm_area_struct *vma)
   printk(KERN_NOTICE "VMA close.\n");
 }
 
+void get_pmd_phys_addr(struct vm_fault *vmf){
+    struct vm_area_struct *vma = vmf->vma;
+    unsigned long address = vmf->address;
+    struct mm_struct *mm = vma->vm_mm;
+    pgd_t *pgdoff = pgd_offset(mm, address);
+    p4d_t *p4doff = p4d_offset(pgdoff, address);
+    pud_t *pudoff = pud_offset(p4doff, address);
+    pmd_t *pmdoff = pmd_offset(pudoff, address);
+
+    if(pmd_none(*pmdoff)){
+        printk(KERN_INFO "pmd entry does not exist\n");
+    }else{
+        unsigned long long phys_ad = pmd_val(*pmdoff);
+        printk(KERN_INFO "pmd phys addr value %llu\n", phys_ad);
+    }
+}
+
 
 vm_fault_t vma_fault(struct vm_fault *vmf)
 {
@@ -37,18 +53,33 @@ vm_fault_t vma_fault(struct vm_fault *vmf)
     unsigned long offset = MEMORY_MAP_ADDRS;
     unsigned long physaddr = vmf->address - vma->vm_start + offset;
     unsigned long pageframe = physaddr >> PAGE_SHIFT;
+    unsigned long addr = vmf->address;
 
-    // if (!pfn_valid(pageframe)){
-        // printk(KERN_INFO "pfn invalid\n");
+
+
+    if (first==0 && !pfn_valid(pageframe)){
+        printk(KERN_INFO "pfn invalid\n");
         // return VM_FAULT_SIGBUS;
-    // }
+    }
+
+
+    if(addr % PMD_SIZE == 0){
+        get_pmd_phys_addr(vmf);
+    }
+
+    if (first==0){
+        printk(KERN_INFO "first done\n");
+    }
+
+    first=1;
 
     return vmf_insert_pfn(vma, vmf->address, pageframe);
 }
 
 vm_fault_t vma_huge_fault(struct vm_fault *vmf, unsigned int order){
-printk(KERN_INFO "huge fault called\n");
-return VM_FAULT_FALLBACK;
+    printk(KERN_INFO "huge fault called\n");
+
+    return VM_FAULT_FALLBACK;
 }
 
 

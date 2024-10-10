@@ -26,23 +26,23 @@ void close_resmem_device(){
 
 
 int main(){
-    unsigned long long size = 4ULL << 30;
+    unsigned long long size = 1ULL << 30;
 open_resmem_device();
 
-    void *mptr;
-     int ret;
-    size_t align = 2UL << 20;
+    // void *mptr;
+    //  int ret;
+    // size_t align = 2UL << 20;
     
-    ret = posix_memalign(&mptr, align, size);
-    if(ret){
-        return -1;
-    }
+    // ret = posix_memalign(&mptr, align, size);
+    // if(ret){
+    //     return -1;
+    // }
 
-    free(mptr);
+    // free(mptr);
 
-    printf("memalinggn %p", mptr);
+    // printf("memalinggn %p", mptr);
 
-    int *addr = mmap(mptr, size, PROT_READ | PROT_WRITE, MAP_SHARED, resmem_fd, 0);
+    int *addr = mmap(0x7fbff2c00000, size, PROT_READ | PROT_WRITE, MAP_SHARED , resmem_fd, 0);
 
     // int *addr = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
 
@@ -65,7 +65,7 @@ open_resmem_device();
         // printf("%d: %d\n",i+1, addr[i+1]);
     }
 
-    sleep(30);
+    sleep(3);
 
     if(addr>0){
         munmap(addr,size);
