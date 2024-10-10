@@ -110,8 +110,11 @@ int read_one_file(char *file_path, struct file_in_mem *input_file){
         char *buffer = NULL;
 
         #ifdef USE_CMA
-        // buffer = malloc_contiguous(finfo.st_size);
+        #ifdef REUSE_CMA
         buffer = reuse_malloc_contiguous(finfo.st_size);
+        #else
+        buffer = malloc_contiguous(finfo.st_size);
+        #endif
         #else
         buffer = malloc(finfo.st_size);
         #endif
@@ -196,6 +199,7 @@ void read_all_files(char *input_dir, int numthreads, int numfiles, struct thread
 
 int thread_compress_files(struct thread_ctx *ctx){
         double compress_time=0;
+        for(int j=0; j< 1; j++){
         for(int i=0; i < ctx->numfiles; i++){
                 
                 struct file_in_mem file = ctx->input_files[i];
@@ -207,8 +211,11 @@ int thread_compress_files(struct thread_ctx *ctx){
                 char *output = NULL;
 
                 #ifdef USE_CMA
-                // output = malloc_contiguous(file.size);
+                #ifdef REUSE_CMA
                 output = reuse_malloc_contiguous(file.size);
+                #else
+                output = malloc_contiguous(file.size);
+                #endif
                 #else
                 output = malloc(file.size);
                 #endif
@@ -235,12 +242,15 @@ int thread_compress_files(struct thread_ctx *ctx){
                 compress_time += simulation_time(start,end);
 
                 #ifdef USE_CMA
-                // free_contiguous(file.buf, file.size);
-                // free_contiguous(output, outsz);
-                reuse_free_contiguous(file.buf);
+                #ifdef REUSE_CMA
+                // reuse_free_contiguous(file.buf);
                 reuse_free_contiguous(output);
                 #else
-                free(file.buf);
+                // free_contiguous(file.buf, file.size);
+                free_contiguous(output, outsz);
+                #endif
+                #else
+                // free(file.buf);
                 free(output);
                 #endif
 
@@ -248,7 +258,7 @@ int thread_compress_files(struct thread_ctx *ctx){
                 output = NULL;
 
         }
-        
+        }
         fprintf(stdout, "Total time for compress: %.2lf s\n", compress_time);
 
 }

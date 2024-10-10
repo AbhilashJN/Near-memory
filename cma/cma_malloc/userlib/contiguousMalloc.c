@@ -66,7 +66,7 @@ void close_cma_device(){
 void *malloc_contiguous(const size_t size)
 {
     void *addr = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, cma_fd, 0);
-    DEBUG_PRINT("mmap addr %p\n",addr);
+    // printf("mmap addr %p\n",addr);
     if(addr==NULL){
         return NULL;
     }
@@ -77,7 +77,6 @@ void *malloc_contiguous(const size_t size)
     cma_regions[cma_region_count].in_use = 1;
     cma_region_count++;
     pthread_mutex_unlock(&cma_regions_lock);
-
     return addr;
 }
 

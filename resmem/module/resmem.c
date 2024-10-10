@@ -8,7 +8,7 @@
 
 #include <linux/io.h>		/* phys_to_virt */
 
-#define MEMORY_MAP_ADDRS    0xe80000000	    // From 58GB to 62GB
+#define MEMORY_MAP_ADDRS    0xd80000000	    // From 54GB to 62GB
 #define MEMORY_MAP_ADDR_WRONG 0x0000000fbfc00000   // cma start region
 #define MEMORY_MAP_SIZE	    0x100000000	    // 4GB
 #define MEMORY_MAP_SIZE_WRONG	    0x140000000	    // 4GB
@@ -67,14 +67,11 @@ static int simple_nopage_mmap(struct file *filp, struct vm_area_struct *vma)
 
     printk("mmapping size: %lu at addr %px\n",len, offset);
 
-    if (!pfn_valid(phys_pageframe)){
-        printk(KERN_INFO "pfn invalid\n");
-        return -EIO;
-    }
+    // if (!pfn_valid(phys_pageframe)){
+    //     printk(KERN_INFO "pfn invalid\n");
+    //     // return -EIO;
+    // }
 
-
-    vma->vm_flags |= VM_DONTEXPAND | VM_DONTDUMP;
-    // vma->vm_ops = &simple_nopage_vm_ops;
 
     int ret;
 
@@ -83,6 +80,11 @@ static int simple_nopage_mmap(struct file *filp, struct vm_area_struct *vma)
         pr_err("could not map the address area\n");
         return -EIO;
     }
+
+
+    // vma->vm_flags |= VM_DONTEXPAND | VM_DONTDUMP;
+    // vma->vm_ops = &simple_nopage_vm_ops;
+
 
     return 0;
 }

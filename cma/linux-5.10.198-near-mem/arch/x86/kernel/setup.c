@@ -1166,22 +1166,22 @@ void __init setup_arch(char **cmdline_p)
 
 	dma_contiguous_reserve(max_pfn_mapped << PAGE_SHIFT);
 
-	pr_info("Trying to reserve custom area\n");
-	phys_addr_t custom_base = 58ULL << 30;
-	phys_addr_t custom_size = 4ULL << 30;
-	pr_info("Base: %pa, size: %pa\n", &custom_base, &custom_size);
-	if( memblock_is_region_reserved(custom_base, custom_size)|| 
-	memblock_reserve(custom_base,custom_size) < 0){
-		pr_info("failed to reserve custom area\n");
-	}else{
-		pr_info("succeeded reserving custom area\n");
-	}
+	// pr_info("Trying to reserve custom area\n");
+	// phys_addr_t custom_base = 58ULL << 30;
+	// phys_addr_t custom_size = 4ULL << 30;
+	// pr_info("Base: %pa, size: %pa\n", &custom_base, &custom_size);
+	// if( memblock_is_region_reserved(custom_base, custom_size)|| 
+	// memblock_reserve(custom_base,custom_size) < 0){
+	// 	pr_info("failed to reserve custom area\n");
+	// }else{
+	// 	pr_info("succeeded reserving custom area\n");
+	// }
 
-	int test1 = memblock_is_region_reserved(custom_base, custom_size);
-	int test2 = memblock_is_region_reserved(custom_base-2048, 2047);
-	int test3 = memblock_is_region_reserved(custom_base+custom_size+1, 2048);
-	int test4 = memblock_is_region_reserved(custom_base-2048, custom_size);
-	pr_info("Test1: %d, Test2: %d, Test3: %d, Test4: %d\n",test1, test2, test3, test4);
+	// int test1 = memblock_is_region_reserved(custom_base, custom_size);
+	// int test2 = memblock_is_region_reserved(custom_base-2048, 2047);
+	// int test3 = memblock_is_region_reserved(custom_base+custom_size+1, 2048);
+	// int test4 = memblock_is_region_reserved(custom_base-2048, custom_size);
+	// pr_info("Test1: %d, Test2: %d, Test3: %d, Test4: %d\n",test1, test2, test3, test4);
 
 
 	if (boot_cpu_has(X86_FEATURE_GBPAGES))

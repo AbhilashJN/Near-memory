@@ -28,7 +28,12 @@ void close_resmem_device(){
 int main(){
     unsigned long long size = 4ULL << 30;
 open_resmem_device();
+
+
     int *addr = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_PRIVATE, resmem_fd, 0);
+
+    // int *addr = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+
     printf("virt addr %p\n",addr);
     
     if(!addr){
@@ -47,6 +52,7 @@ open_resmem_device();
         printf("%d: %d\n",i+1, addr[i+1]);
     }
 
+    sleep(30);
 
     if(addr>0){
         munmap(addr,size);
