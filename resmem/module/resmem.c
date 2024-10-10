@@ -3,7 +3,7 @@
 #include <linux/init.h>		/* Needed for the macros */
 #include <linux/mm.h>
 #include <linux/miscdevice.h>       // For the MISC_DYNAMIC_MINOR macro and the miscdevice struct
-
+#include <linux/pfn_t.h>
 //#include "hello.h"
 
 #include <linux/io.h>		/* phys_to_virt */
@@ -57,21 +57,24 @@ vm_fault_t vma_fault(struct vm_fault *vmf)
 
 
 
-    if (first==0 && !pfn_valid(pageframe)){
-        printk(KERN_INFO "pfn invalid\n");
-        // return VM_FAULT_SIGBUS;
-    }
+    // if (first==0 && !pfn_valid(pageframe)){
+    //     printk(KERN_INFO "pfn invalid\n");
+    //     // return VM_FAULT_SIGBUS;
+    // }
 
+    // unsigned long rem = addr % PMD_SIZE;
+    // if(rem < 4097){
+    //     printk(KERN_INFO "%lu: rem %lu: \n", addr, rem);
+    //     get_pmd_phys_addr(vmf);
+    // }
 
-    if(addr % PMD_SIZE == 0){
-        get_pmd_phys_addr(vmf);
-    }
+    // if (first==0){
+    //     printk(KERN_INFO "first done\n");
+    // }
 
-    if (first==0){
-        printk(KERN_INFO "first done\n");
-    }
+    // first=1;
 
-    first=1;
+    // return vmf_insert_pfn_pmd(vmf, __pfn_to_pfn_t(pageframe, PFN_DEV), false);
 
     return vmf_insert_pfn(vma, vmf->address, pageframe);
 }
@@ -104,18 +107,18 @@ static int nopage_mmap(struct file *filp, struct vm_area_struct *vma)
     // }
 
 
-    // int ret;
+    int ret;
 
-    // ret = remap_pfn_range(vma, vma->vm_start, phys_pageframe, len, vma->vm_page_prot);
-    // if (ret < 0) {
-    //     pr_err("could not map the address area\n");
-    //     return -EIO;
-    // }
+    ret = remap_pfn_range(vma, vma->vm_start, phys_pageframe, len, vma->vm_page_prot);
+    if (ret < 0) {
+        pr_err("could not map the address area\n");
+        return -EIO;
+    }
 
 
     // vma->vm_flags |= VM_DONTEXPAND | VM_DONTDUMP | VM_PFNMAP;
-    vm_flags_set(vma,VM_DONTEXPAND | VM_DONTDUMP | VM_PFNMAP);
-    vma->vm_ops = &simple_nopage_vm_ops;
+    // vm_flags_set(vma,VM_DONTEXPAND | VM_DONTDUMP | VM_PFNMAP);
+    // vma->vm_ops = &simple_nopage_vm_ops;
 
 
     return 0;

@@ -1145,6 +1145,8 @@ deps_/users/ajn125/projects/Near-memory/resmem/module/resmem.o := \
   include/linux/device/driver.h \
   arch/x86/include/asm/device.h \
   include/linux/pm_wakeup.h \
+  include/linux/pfn_t.h \
+    $(wildcard include/config/FS_DAX_LIMITED) \
   include/linux/io.h \
     $(wildcard include/config/HAS_IOPORT_MAP) \
     $(wildcard include/config/PCI) \

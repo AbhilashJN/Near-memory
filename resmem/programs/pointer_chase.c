@@ -14,6 +14,7 @@
 typedef long int l_int;
 int resmem_fd = -1;
 
+int **table;
 
 void open_resmem_device(){
     resmem_fd = open(RESMEM_DEVICE_COMPLETE_FILENAME, O_RDWR);
@@ -78,15 +79,13 @@ void setup_pointer_path(int **table, l_int *indices, l_int length)
 int **create_pointer_table(l_int length, l_int* indices)
 {
     l_int reqSize = sizeof(int*) * length;
-    int **table;
 
     #ifdef USE_CMA
         table = malloc_contiguous(reqSize);
     #else
         // table = malloc(reqSize);
-        table = mmap(NULL, reqSize, PROT_READ | PROT_WRITE, MAP_PRIVATE, resmem_fd, 0);
+        table = mmap(NULL, reqSize, PROT_READ | PROT_WRITE, MAP_SHARED, resmem_fd, 0);
     #endif
-    printf("virt addr %p\n",table);
     setup_pointer_path(table, indices, length);
     
     free(indices);
@@ -161,6 +160,9 @@ int main(int argc, char *argv[])
     #endif
 open_resmem_device();
 
+    // l_int reqSize = sizeof(int*) * length;
+    // table = mmap(0x7fbff2c00000, reqSize, PROT_READ | PROT_WRITE, MAP_SHARED , resmem_fd, 0);
+    // printf("virt addr %p\n",table);
 
     // Create list of randomly shuffled indices
     l_int *indices = create_shuffled_indices(length);

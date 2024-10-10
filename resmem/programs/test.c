@@ -26,7 +26,7 @@ void close_resmem_device(){
 
 
 int main(){
-    unsigned long long size = 1ULL << 30;
+    unsigned long long size = 2ULL << 20;
 open_resmem_device();
 
     // void *mptr;
