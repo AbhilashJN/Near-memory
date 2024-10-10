@@ -1,1 +1,1 @@
-cmd_/users/ajn125/projects/Near-memory/resmem/module/resmem.mod := { echo  /users/ajn125/projects/Near-memory/resmem/module/resmem.o;  echo; } > /users/ajn125/projects/Near-memory/resmem/module/resmem.mod
+savedcmd_/users/ajn125/projects/Near-memory/resmem/module/resmem.mod := printf '%s\n'   resmem.o | awk '!x[$$0]++ { print("/users/ajn125/projects/Near-memory/resmem/module/"$$0) }' > /users/ajn125/projects/Near-memory/resmem/module/resmem.mod

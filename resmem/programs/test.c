@@ -1,5 +1,5 @@
 #include <stdint.h>     // uintptr_t
-#include <stdint.h>     // uintptr_t
+#include <stdlib.h>     // uintptr_t
 #include <stdio.h>
 #include <fcntl.h>      // Open
 #include <unistd.h>     // Close
@@ -29,8 +29,20 @@ int main(){
     unsigned long long size = 4ULL << 30;
 open_resmem_device();
 
+    void *mptr;
+     int ret;
+    size_t align = 2UL << 20;
+    
+    ret = posix_memalign(&mptr, align, size);
+    if(ret){
+        return -1;
+    }
 
-    int *addr = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_PRIVATE, resmem_fd, 0);
+    free(mptr);
+
+    printf("memalinggn %p", mptr);
+
+    int *addr = mmap(mptr, size, PROT_READ | PROT_WRITE, MAP_SHARED, resmem_fd, 0);
 
     // int *addr = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
 
@@ -45,11 +57,12 @@ open_resmem_device();
     for(int i=0;i<num;i+=1024){
         addr[i] = 1;
         addr[i+1] = 2;
+        // printf("next %d\n",i);
     }
 
     for(int i=0;i<num;i+=1024*1024){
-        printf("%d: %d\n",i, addr[i]);
-        printf("%d: %d\n",i+1, addr[i+1]);
+        // printf("%d: %d\n",i, addr[i]);
+        // printf("%d: %d\n",i+1, addr[i+1]);
     }
 
     sleep(30);

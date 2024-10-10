@@ -30,7 +30,7 @@ int main(){
 
     open_resmem_device();
 
-    void *addr = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_PRIVATE, resmem_fd, 0);
+    void *addr = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, resmem_fd, 0);
     printf("virt addr %p",addr);
 
     if(addr>0){

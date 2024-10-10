@@ -1,1 +1,1 @@
-cmd_/users/ajn125/projects/Near-memory/resmem/module/modules.order := {   echo /users/ajn125/projects/Near-memory/resmem/module/resmem.ko; :; } | awk '!x[$$0]++' - > /users/ajn125/projects/Near-memory/resmem/module/modules.order
+savedcmd_/users/ajn125/projects/Near-memory/resmem/module/modules.order := {   echo /users/ajn125/projects/Near-memory/resmem/module/resmem.o; :; } > /users/ajn125/projects/Near-memory/resmem/module/modules.order

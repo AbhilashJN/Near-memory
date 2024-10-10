@@ -1,12 +1,7 @@
 #include <linux/module.h>
-#define INCLUDE_VERMAGIC
-#include <linux/build-salt.h>
-#include <linux/vermagic.h>
+#include <linux/export-internal.h>
 #include <linux/compiler.h>
 
-BUILD_SALT;
-
-MODULE_INFO(vermagic, VERMAGIC_STRING);
 MODULE_INFO(name, KBUILD_MODNAME);
 
 __visible struct module __this_module
@@ -19,25 +14,22 @@ __section(".gnu.linkonce.this_module") = {
 	.arch = MODULE_ARCH_INIT,
 };
 
-#ifdef CONFIG_RETPOLINE
-MODULE_INFO(retpoline, "Y");
-#endif
+
 
 static const struct modversion_info ____versions[]
 __used __section("__versions") = {
-	{ 0xaee2c2a1, "module_layout" },
-	{ 0x4778c17f, "misc_deregister" },
-	{ 0x5ef24722, "misc_register" },
-	{ 0x97651e6c, "vmemmap_base" },
-	{ 0xa94a09bb, "mem_section" },
-	{ 0x152d2270, "boot_cpu_data" },
-	{ 0x5b8239ca, "__x86_return_thunk" },
-	{ 0x856c0ff4, "remap_pfn_range" },
-	{ 0xc5850110, "printk" },
+	{ 0x122c3a7e, "_printk" },
+	{ 0x99b8eb00, "misc_register" },
+	{ 0x57bc19d2, "down_write" },
+	{ 0xce807a25, "up_write" },
+	{ 0xff5efc68, "misc_deregister" },
 	{ 0xbdfb6dbb, "__fentry__" },
+	{ 0xa2ff6c34, "vmf_insert_pfn" },
+	{ 0x5b8239ca, "__x86_return_thunk" },
+	{ 0xcee2da00, "module_layout" },
 };
 
 MODULE_INFO(depends, "");
 
 
-MODULE_INFO(srcversion, "764FFF65C181E00787D501D");
+MODULE_INFO(srcversion, "97B7EF3DAC9C3E95E9AB69D");
